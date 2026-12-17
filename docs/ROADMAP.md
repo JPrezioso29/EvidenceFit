@@ -42,9 +42,10 @@ Done looks like this:
 
 - **2026-12-17: Windows desktop app built** (ADR-020): Photino window, on-device data file with daily backups, backup and restore (also of website exports), no accounts, evidence built into each release, on-device PubMed checks, open-source licences screen. Done-criteria 2, 4 and 5 are met for Windows; criterion 1 is met for Windows only.
 - **2026-12-17: macOS and Linux builds** (ADR-021): built and packaged on Windows for Linux, Apple Silicon and Intel Macs, with a CI job that runs each on GitHub's machines. All four packages start and pass the smoke test on GitHub's machines (private repository JPrezioso29/EvidenceFit, first run 2026-12-17). Not yet clicked through by a person on a Mac or Linux screen.
+- **2026-12-17: licence and cleanup**: EvidenceFit is Apache 2.0, copyright JPrezioso29 (ADR-023); the old personal-data collections were deleted from MongoDB (`evidencefit` and `evidencefit_test`), leaving only the evidence.
 - **2026-12-17: website sign-in removed** (ADR-022): no accounts anywhere. The API project is now the developer's workbench on this PC; its test profiles live in a data file like the app's, and MongoDB holds only the evidence. Old personal-data collections are left untouched.
 - **Next:** Android (MAUI), then iPhone (needs a Mac and Apple's yearly fee: the owner's decision).
-- **Owner decisions waiting:** Apple notarization (paid; without it macOS needs "Open Anyway" once); a licence for EvidenceFit itself; whether to sign the Windows app (costs money; without it SmartScreen warns on first run); whether to delete the old personal-data collections in MongoDB (`users`, `profiles`, `plans`, `workouts`, `bodyweight`, `adjustments`; no longer read by anything).
+- **Set aside by the owner for now (2026-12-17):** Apple notarization (paid; without it macOS needs "Open Anyway" once) and Windows code signing (paid; without it SmartScreen warns on first run).
 
 ## Open items carried over
 

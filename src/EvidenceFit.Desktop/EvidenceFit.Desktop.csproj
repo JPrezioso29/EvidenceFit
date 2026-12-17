@@ -15,6 +15,10 @@
     <ApplicationIcon>Assets\evidencefit.ico</ApplicationIcon>
     <Product>EvidenceFit</Product>
     <Version>0.1.0</Version>
+    <!-- Shown in the program's file details. Licence: Apache-2.0, see LICENSE, NOTICE and ADR-023. -->
+    <Copyright>Copyright 2026 JPrezioso29</Copyright>
+    <Authors>JPrezioso29</Authors>
+    <Product>EvidenceFit</Product>
     <!-- The React app is copied in by the target below, not by the static web assets system. -->
     <GenerateStaticWebAssetsManifest>false</GenerateStaticWebAssetsManifest>
     <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>

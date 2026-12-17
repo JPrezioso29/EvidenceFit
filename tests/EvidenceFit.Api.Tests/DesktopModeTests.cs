@@ -128,6 +128,8 @@ public sealed class DesktopModeTests : IAsyncLifetime
         var client = Client(false);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/licenses")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/licenses/Apache-2.0.txt")).StatusCode);
+        // EvidenceFit's own notice (ADR-023).
+        Assert.Contains("Copyright 2026 JPrezioso29", await client.GetStringAsync("/api/licenses/NOTICE.txt"));
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/licenses/index.json")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/licenses/..%2F..%2Fevidencefit.desktop.json")).StatusCode);
     }

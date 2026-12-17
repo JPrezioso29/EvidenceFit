@@ -106,3 +106,8 @@ licenses/                        Open-source licence texts shipped with every bu
 scripts/                         export-evidence.ps1, publish-desktop.ps1, package-desktop.cs, smoke-test-desktop.ps1
 docs/                            Developer documentation
 ```
+
+## Licence
+
+EvidenceFit is licensed under the [Apache License 2.0](LICENSE), copyright 2026 JPrezioso29. See [NOTICE](NOTICE),
+and `licenses/` for the open-source software it includes (ADR-023).

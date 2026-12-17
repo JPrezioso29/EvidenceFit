@@ -25,18 +25,23 @@ public sealed class LicensesController : ControllerBase
             : Problem(title: "The licences folder is missing from this build.", statusCode: StatusCodes.Status500InternalServerError);
     }
 
-    /// <summary>One licence text. Only names listed in index.json (or the Apache 2.0 text) are served.</summary>
+    /// <summary>
+    /// One licence text. Only names listed in index.json are served: the Apache 2.0 text and EvidenceFit's own
+    /// NOTICE.txt from this folder, every third-party file from texts/.
+    /// </summary>
     [HttpGet("{name}")]
     public IActionResult Text(string name)
     {
         if (!AllowedNames().Contains(name)) return NotFound();
-        var path = name == "Apache-2.0.txt" ? Path.Combine(Folder, name) : Path.Combine(Folder, "texts", name);
+        var path = TopLevel.Contains(name) ? Path.Combine(Folder, name) : Path.Combine(Folder, "texts", name);
         return System.IO.File.Exists(path) ? PhysicalFile(path, "text/plain; charset=utf-8") : NotFound();
     }
 
+    private static readonly HashSet<string> TopLevel = new(StringComparer.Ordinal) { "Apache-2.0.txt", "NOTICE.txt" };
+
     private static HashSet<string> AllowedNames()
     {
-        var names = new HashSet<string>(StringComparer.Ordinal) { "Apache-2.0.txt" };
+        var names = new HashSet<string>(TopLevel, StringComparer.Ordinal);
         var index = Path.Combine(Folder, "index.json");
         if (!System.IO.File.Exists(index)) return names;
         var root = JsonNode.Parse(System.IO.File.ReadAllText(index));

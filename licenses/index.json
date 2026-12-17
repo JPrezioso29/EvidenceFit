@@ -1,5 +1,6 @@
 {
   "note": "None of it was modified: the app uses the published packages as they are. None of the Apache-2.0 projects below publishes a NOTICE file; the third-party notices that some projects do publish are included.",
+  "app": { "name": "EvidenceFit", "license": "Apache-2.0", "copyright": "Copyright 2026 JPrezioso29", "files": ["Apache-2.0.txt", "NOTICE.txt"] },
   "components": [
     { "name": "Photino.NET", "version": "4.0.16", "license": "Apache-2.0", "copyright": "Copyright (C) 2025 (as stated in the package; project: TryPhotino)", "url": "https://github.com/tryphotino/photino.NET", "usedFor": "The desktop window", "files": ["Photino.NET-LICENSE.txt"] },
     { "name": "Photino.Native", "version": "4.0.22", "license": "Apache-2.0", "copyright": "Project: TryPhotino (the package states no copyright line)", "url": "https://github.com/tryphotino/photino.Native", "usedFor": "The desktop window (native part)", "files": ["Photino.Native-LICENSE.txt"] },

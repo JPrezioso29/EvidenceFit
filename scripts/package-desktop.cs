@@ -123,6 +123,7 @@ static string InfoPlist(string version) => $"""
       <key>CFBundleVersion</key><string>{version}</string>
       <key>LSMinimumSystemVersion</key><string>15.0</string>
       <key>NSHighResolutionCapable</key><true/>
+      <key>NSHumanReadableCopyright</key><string>Copyright 2026 JPrezioso29. Apache License 2.0.</string>
       <!-- The window shows the app from http://127.0.0.1 on this Mac. App Transport Security blocks plain
            http unless local addresses are allowed; nothing else is. -->
       <key>NSAppTransportSecurity</key>

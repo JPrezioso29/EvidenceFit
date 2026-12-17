@@ -227,6 +227,8 @@ export interface LicensedComponent {
 }
 
 export interface LicenseIndex {
+  /** EvidenceFit's own licence (ADR-023). */
+  app: { name: string; license: string; copyright: string; files: string[] };
   note: string;
   components: LicensedComponent[];
 }

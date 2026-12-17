@@ -33,4 +33,8 @@ package. So, whenever a NuGet or npm package that ends up in the app is added or
 2. For each new one, copy its licence file (and NOTICE file, if its repository has one) into `texts/` unchanged.
 3. Add or update its entry in `index.json`, including the version.
 
-EvidenceFit's own licence has not been chosen yet; that is the owner's decision.
+## EvidenceFit's own licence
+
+EvidenceFit is licensed under the Apache License 2.0, copyright 2026 JPrezioso29 (owner's decision, ADR-023):
+`LICENSE` and `NOTICE` at the repository root. `NOTICE.txt` here is a copy that ships with the app, and the
+`app` entry in `index.json` puts it at the top of the licences screen. A test checks the copies match.

@@ -42,4 +42,17 @@ public sealed class LicenseInventoryTests
         foreach (var c in Components().Where(c => c["license"]!.GetValue<string>() == "Apache-2.0"))
             Assert.Contains(c["files"]!.AsArray(), f => File.ReadAllText(Path.Combine(Folder(), "texts", f!.GetValue<string>())).Contains("Apache License"));
     }
+
+    /// <summary>ADR-023: EvidenceFit's own licence and notice, at the repository root and in the shipped copy.</summary>
+    [Fact]
+    public void EvidenceFit_is_Apache_licensed_and_its_notice_copy_matches()
+    {
+        var root = Directory.GetParent(Folder())!.FullName;
+        Assert.Equal(File.ReadAllText(Path.Combine(Folder(), "Apache-2.0.txt")), File.ReadAllText(Path.Combine(root, "LICENSE")));
+        var notice = File.ReadAllText(Path.Combine(root, "NOTICE"));
+        Assert.Equal(notice, File.ReadAllText(Path.Combine(Folder(), "NOTICE.txt")));
+        Assert.Contains("Copyright 2026 JPrezioso29", notice);
+        var app = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(Folder(), "index.json")))!["app"]!;
+        Assert.Equal("Apache-2.0", app["license"]!.GetValue<string>());
+    }
 }

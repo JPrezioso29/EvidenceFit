@@ -4,7 +4,7 @@ import { useLoad } from '../profile';
 
 /**
  * Open-source licences: every library the app includes, its licence, copyright line and the full licence texts
- * (licenses/README.md explains how the folder is kept up to date). Readable without signing in.
+ * (licenses/README.md explains how the folder is kept up to date), and EvidenceFit's own licence. Always readable.
  */
 export default function LicensesPage() {
   const index = useLoad(() => api.licenses.index(), []);
@@ -17,6 +17,17 @@ export default function LicensesPage() {
         text is <a href={api.licenses.textUrl('Apache-2.0.txt')} target="_blank" rel="noreferrer">here</a>.
       </p>
       <ErrorBox error={index.error} />
+      {index.data && (
+        <div className="card">
+          <h2>EvidenceFit</h2>
+          <p>{index.data.app.copyright}. Licensed under the Apache License 2.0.</p>
+          <ul className="plain">
+            {index.data.app.files.map((f) => (
+              <li key={f}><a href={api.licenses.textUrl(f)} target="_blank" rel="noreferrer">{f}</a></li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="card">
         <h2>Included software</h2>

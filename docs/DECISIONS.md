@@ -236,3 +236,17 @@ A GitHub Actions workflow builds and tests everything with MongoDB as a free ser
 - **Old data in MongoDB is left untouched**: the `users`, `profiles`, `plans`, `workouts`, `bodyweight` and `adjustments` collections of an existing database are no longer read or written. They hold test data and the ownerless "Valerie" profile; moving or deleting them is the owner's decision.
 - The Developer page records `developer` as who changed a claim, instead of an email.
 - A future public website, or syncing between devices, would need accounts again: this ADR and ADR-011 together give the history.
+
+## ADR-023: EvidenceFit is licensed under the Apache License 2.0
+
+**Status.** Owner's decision, 2026-12-17.
+
+**Context.** The code had no licence, which by default means all rights reserved. Every third-party part the app ships (Photino, the MongoDB driver, .NET, React and the rest; `licenses/index.json`) permits any licence for EvidenceFit. The options weighed were Apache 2.0, MIT, all rights reserved and GPL 3.0 (which conflicts with Apple's App Store terms, a problem for the later iPhone app).
+
+**Decision.** Apache License 2.0, copyright holder **JPrezioso29**.
+- `LICENSE` (the unchanged licence text) and `NOTICE` (name, copyright, where the third-party notices are) at the repository root.
+- The app ships both: `licenses/Apache-2.0.txt` and `licenses/NOTICE.txt`, shown at the top of the licences screen (`app` in `licenses/index.json`). A test keeps the copies identical to the root files.
+- The copyright is also in the Windows program's file details (`Copyright` in EvidenceFit.Desktop.csproj), the macOS app's Info.plist and the client's package.json.
+- No per-file licence headers: Apache 2.0 does not require them, and the root files cover the whole repository.
+
+**Consequences.** Anyone the code is shared with may use, change and sell it, provided they keep the notices, state their changes and include the NOTICE file; they also receive a patent licence from contributors. The repository stays private; this applies once the code or the app is shared. The evidence summaries are written by an AI from PubMed abstracts (ADR-019) and are covered by the same licence; the papers themselves are only cited, never copied.
