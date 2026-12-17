@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Http.Json;
 using EvidenceFit.Infrastructure.Mongo;
 using Microsoft.AspNetCore.Hosting;
@@ -11,16 +10,16 @@ using MongoDB.Driver;
 namespace EvidenceFit.Api.Tests;
 
 /// <summary>
-/// Runs the real application in memory against a real MongoDB, in a database of its own that is dropped when
-/// the test class finishes. PubMed is never called (verification off), so the tests need no network.
+/// Runs the developer's workbench in memory against a real MongoDB, in a database of its own that is dropped when
+/// the test class finishes, with a data folder of its own for the test profiles. PubMed is never called
+/// (verification off), so the tests need no network.
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    public const string Password = "correct horse battery";
-    public const string AdminEmail = "admin@evidencefit.test";
 
     public static string MongoUrl => Environment.GetEnvironmentVariable("EVIDENCEFIT_TEST_MONGO") ?? "mongodb://localhost:27017/?serverSelectionTimeoutMS=3000";
     public string DatabaseName { get; } = $"evidencefit_test_{Guid.NewGuid():N}";
+    public string DataDirectory { get; } = Path.Combine(Path.GetTempPath(), $"evidencefit-test-{Guid.NewGuid():N}");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -31,8 +30,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["Mongo:Database"] = DatabaseName,
             ["Evidence:VerifyOnStartup"] = "false",
             ["Evidence:ReverifyEveryHours"] = "0",
-            ["Auth:AttemptsPerMinute"] = "1000",
-            ["Admin:Emails:0"] = AdminEmail,
+            ["Local:DataDirectory"] = DataDirectory,
         }));
     }
 
@@ -50,18 +48,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await new MongoClient(MongoUrl).DropDatabaseAsync(DatabaseName);
         await base.DisposeAsync();
+        if (Directory.Exists(DataDirectory)) Directory.Delete(DataDirectory, recursive: true);
     }
 
-    /// <summary>A client with its own cookie jar, signed in as a brand-new account (or the given email).</summary>
-    public async Task<HttpClient> SignedInAsync(string? email = null)
+    /// <summary>The data file's text, for checks that look behind the API.</summary>
+    public string DataFileText() => File.ReadAllText(Services.GetRequiredService<EvidenceFit.Infrastructure.Stores.Local.LocalDataFile>().FilePath);
+
+    /// <summary>The data file's text, or "" before anything was saved.</summary>
+    public string DataFileTextOrEmpty()
     {
-        var client = CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
-        email ??= $"user-{Guid.NewGuid():N}@example.test";
-        var response = await client.PostAsJsonAsync("/api/account/register", new { email, password = Password });
-        if (response.StatusCode != HttpStatusCode.OK)
-            response = await client.PostAsJsonAsync("/api/account/login", new { email, password = Password });
-        response.EnsureSuccessStatusCode();
-        return client;
+        var path = Services.GetRequiredService<EvidenceFit.Infrastructure.Stores.Local.LocalDataFile>().FilePath;
+        return File.Exists(path) ? File.ReadAllText(path) : "";
     }
 
     public static object NewProfile(string name = "Test") => new

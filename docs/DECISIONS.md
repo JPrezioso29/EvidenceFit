@@ -71,7 +71,7 @@ Each record states the context, the decision, and its consequences, including th
 
 ## ADR-011: Real sign-in with ASP.NET Core Identity, cookies, and one ownership check
 
-**Status.** Supersedes ADR-004.
+**Status.** Supersedes ADR-004. **Superseded by ADR-022** (2026-12-17): there are no accounts any more. Kept for the history; the ownership filter it introduced remains.
 
 **Context.** Anyone who knew or guessed a profile id could read and change that profile, and the developer pages were protected by one shared key. User security comes first, so this had to change before anything else.
 
@@ -214,3 +214,25 @@ A GitHub Actions workflow builds and tests everything with MongoDB as a free ser
 - **First real run, 2026-12-17:** the smoke test passed on all four (Windows, Ubuntu 24.04, macOS 15 Intel, macOS 15 Apple Silicon). Apple Silicon machines are sometimes unavailable on GitHub; such a job fails with "not acquired" and only needs re-running. Nobody has yet clicked through the app on a Mac or Linux screen; the smoke test checks start-up, the window staying open, and the server.
 - **No notarization.** Without it, macOS 15 blocks the first launch until the user clicks "Open Anyway" in System Settings > Privacy & Security (`README-MAC.txt` explains). Notarization needs the paid Apple Developer Program: the owner's decision and purchase.
 - **No Linux installer formats** (AppImage, .deb, Flatpak). The tar.gz plus `add-to-menu.sh` works on any distribution; a format can be added if users ask.
+
+## ADR-022: No sign-in anywhere; the server becomes the developer's workbench
+
+**Status.** Supersedes ADR-011. Owner's decision, 2026-12-17: remove website sign-in now that personal data lives on the device (ADR-020).
+
+**Context.** The website had accounts (email and password) for two reasons: to keep each person's data apart on a shared server, and to decide who may edit the evidence. With the installed app, people's data is on their own device, so the first reason is gone. The website was never published; its only user is the developer.
+
+**Decisions.**
+1. **The API project (EvidenceFit.Api) is now the developer's evidence workbench**, run from Visual Studio on the developer's PC. It has the Developer page plus the full app for trying changes. There is no public website: people use the installed app.
+2. **No accounts, passwords or sign-in.** ASP.NET Core Identity, the `users` collection, the account endpoints (register, login, logout, change password, export, delete account), lockout and the sign-in rate limits are removed. Both hosts act as the device's owner (`LocalOwner.Id`).
+3. **Who may call the API** (`Api/Access/AccessSetup.cs`), with default deny kept:
+   - Both hosts: connections from this computer only, addressed to `localhost` or `127.0.0.1` (blocks other computers and DNS rebinding).
+   - Installed app: unchanged per-launch secret (ADR-020).
+   - Workbench: the browser's own report of where a request comes from (the `Sec-Fetch-Site` header, supported by all current browsers). Its own pages (`same-origin`) and typed addresses (`none`) get in; any other web site (`cross-site`) and other web apps on localhost (`same-site`) get 401, so a page on the internet cannot read or change anything. Programs that are not browsers send no such header and get in: they could open MongoDB and the data folder directly anyway. This replaces a sign-in the developer would otherwise type on every run.
+4. **Personal data never goes into MongoDB.** The developer's own test profiles go to a data file, exactly like the installed app's, in `Documents/EvidenceFit-Developer` (setting `Local:FolderName`), apart from the developer's real installed-app data in `Documents/EvidenceFit`. A person's own whitelist and blacklist live in that file too (`DeveloperEvidenceStore`). MongoDB keeps only the evidence: sources, claims, revisions, developer rules, exercises. So backup, restore and deleting a profile work the same everywhere, and one storage path is tested instead of two.
+5. **"Your data" is the only data page** in both hosts: where the data is, save a backup, restore, delete a profile. Restore still accepts a "Download my data" file from the former website accounts.
+
+**Consequences.**
+- About 600 lines removed (Identity, account controller, MongoDB personal-data stores and their indexes). ADR-014's export and account deletion are replaced by backup and profile deletion.
+- **Old data in MongoDB is left untouched**: the `users`, `profiles`, `plans`, `workouts`, `bodyweight` and `adjustments` collections of an existing database are no longer read or written. They hold test data and the ownerless "Valerie" profile; moving or deleting them is the owner's decision.
+- The Developer page records `developer` as who changed a claim, instead of an email.
+- A future public website, or syncing between devices, would need accounts again: this ADR and ADR-011 together give the history.

@@ -1,4 +1,5 @@
 using EvidenceFit.Core.Evidence;
+using EvidenceFit.Core.Training;
 using EvidenceFit.Infrastructure.Mongo;
 using MongoDB.Driver;
 
@@ -85,4 +86,11 @@ public sealed class MongoEvidenceStore(MongoContext db, Microsoft.Extensions.Opt
         var result = await db.SourceRules.DeleteOneAsync(r => r.Id == ruleId && r.Scope == scope && r.UserId == userId, ct);
         return result.DeletedCount == 1;
     }
+}
+
+/// <summary>The exercise catalog, seeded and edited with the evidence.</summary>
+public sealed class MongoExerciseStore(MongoContext db) : IExerciseStore
+{
+    public Task<List<Exercise>> AllAsync(CancellationToken ct = default) =>
+        db.Exercises.Find(FilterDefinition<Exercise>.Empty).SortBy(e => e.Name).ToListAsync(ct);
 }

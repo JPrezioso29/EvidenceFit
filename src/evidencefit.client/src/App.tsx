@@ -14,12 +14,12 @@ import AccountPage from './pages/AccountPage';
 import LicensesPage from './pages/LicensesPage';
 
 /**
- * App shell for a signed-in account: navigation plus routes. Pages that need a profile send the user to /profile
- * until one exists. The Developer page is only linked for admins; the server enforces the same rule.
+ * App shell: navigation plus routes. Pages that need a profile send the user to /profile until one exists. The
+ * Developer page is only linked in the developer's workbench; the server enforces the same rule.
  */
 export default function App() {
   const { profile, loading } = useProfile();
-  const { account, signOut } = useAuth();
+  const { account } = useAuth();
   const needsProfile = (el: ReactElement) => (loading ? <p>Loading…</p> : profile ? el : <Navigate to="/profile" replace />);
 
   return (
@@ -38,14 +38,7 @@ export default function App() {
         </nav>
         <span className="who">
           {profile && <span>{profile.displayName}</span>}
-          {account?.isLocal ? (
-            <NavLink to="/account" className="muted" title="Backup, restore and deletion">Your data</NavLink>
-          ) : (
-            <>
-              <NavLink to="/account" className="muted" title="Account, data download and deletion">{account?.email}</NavLink>
-              <button type="button" onClick={() => void signOut()}>Sign out</button>
-            </>
-          )}
+          <NavLink to="/account" className="muted" title="Backup, restore and deletion">Your data</NavLink>
         </span>
       </header>
 

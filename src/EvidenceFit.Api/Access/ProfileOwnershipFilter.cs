@@ -2,16 +2,14 @@ using EvidenceFit.Infrastructure.Stores;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace EvidenceFit.Api.Identity;
+namespace EvidenceFit.Api.Access;
 
 /// <summary>
-/// The one place that stops an account from reaching another account's data. Registered globally in
-/// Program.cs, it runs before every controller action: if the route has a <c>{userId}</c> (a profile id), the
-/// profile must exist and belong to the signed-in account, or the request ends with 404.
-///
-/// 404 rather than 403 on purpose: a 403 would confirm that someone else's profile id exists.
-/// Because this is global, a new endpoint under /api/profiles/{userId}/... is protected without anyone
-/// remembering to add a check.
+/// Runs before every controller action: if the route has a <c>{userId}</c> (a profile id), the profile must exist
+/// and belong to the caller (always the device's owner, <c>LocalOwner.Id</c>, since there are no accounts), or the
+/// request ends with 404. Registered globally in EvidenceFitApp.cs, so an endpoint under
+/// /api/profiles/{userId}/... gets a clean 404 for an unknown profile without its own check. Kept as the one
+/// ownership check in case several owners ever share a data file again (for example, a future sync feature).
 /// </summary>
 public sealed class ProfileOwnershipFilter(IProfileStore profiles) : IAsyncActionFilter
 {

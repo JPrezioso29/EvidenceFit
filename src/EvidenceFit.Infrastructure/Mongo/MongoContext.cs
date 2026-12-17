@@ -43,11 +43,6 @@ public sealed class MongoContext
     public IMongoCollection<MongoDB.Bson.BsonDocument> SeedMarkers => Database.GetCollection<MongoDB.Bson.BsonDocument>("seedMarkers");
     public IMongoCollection<SourceRule> SourceRules => Database.GetCollection<SourceRule>("sourceRules");
     public IMongoCollection<Exercise> Exercises => Database.GetCollection<Exercise>("exercises");
-    public IMongoCollection<UserProfile> Profiles => Database.GetCollection<UserProfile>("profiles");
-    public IMongoCollection<TrainingPlan> Plans => Database.GetCollection<TrainingPlan>("plans");
-    public IMongoCollection<WorkoutLog> Workouts => Database.GetCollection<WorkoutLog>("workouts");
-    public IMongoCollection<BodyweightEntry> Bodyweight => Database.GetCollection<BodyweightEntry>("bodyweight");
-    public IMongoCollection<AdjustmentRequest> Adjustments => Database.GetCollection<AdjustmentRequest>("adjustments");
 
     public static void RegisterConventions()
     {
@@ -79,30 +74,7 @@ public sealed class MongoContext
             Builders<ClaimRevision>.IndexKeys.Ascending(r => r.ClaimId).Descending(r => r.Version),
             new CreateIndexOptions { Unique = true }), cancellationToken: ct);
 
-        await Profiles.Indexes.CreateOneAsync(new CreateIndexModel<UserProfile>(
-            Builders<UserProfile>.IndexKeys.Ascending(p => p.OwnerId)), cancellationToken: ct);
-
         await SourceRules.Indexes.CreateOneAsync(new CreateIndexModel<SourceRule>(
             Builders<SourceRule>.IndexKeys.Ascending(r => r.Scope).Ascending(r => r.UserId)), cancellationToken: ct);
-
-        await Plans.Indexes.CreateManyAsync(
-        [
-            new CreateIndexModel<TrainingPlan>(Builders<TrainingPlan>.IndexKeys.Ascending(p => p.UserId).Descending(p => p.Version),
-                new CreateIndexOptions { Unique = true, Name = "user_version_unique" }),
-            new CreateIndexModel<TrainingPlan>(Builders<TrainingPlan>.IndexKeys.Ascending(p => p.UserId).Ascending(p => p.IsActive)),
-        ], ct);
-
-        await Workouts.Indexes.CreateManyAsync(
-        [
-            new CreateIndexModel<WorkoutLog>(Builders<WorkoutLog>.IndexKeys.Ascending(w => w.UserId).Descending(w => w.PerformedAtUtc)),
-            new CreateIndexModel<WorkoutLog>(Builders<WorkoutLog>.IndexKeys.Ascending(w => w.UserId).Ascending("exercises.exerciseId").Descending(w => w.PerformedAtUtc)),
-        ], ct);
-
-        await Bodyweight.Indexes.CreateOneAsync(new CreateIndexModel<BodyweightEntry>(
-            Builders<BodyweightEntry>.IndexKeys.Ascending(b => b.UserId).Ascending(b => b.DateUtc),
-            new CreateIndexOptions { Unique = true, Name = "user_date_unique" }), cancellationToken: ct);
-
-        await Adjustments.Indexes.CreateOneAsync(new CreateIndexModel<AdjustmentRequest>(
-            Builders<AdjustmentRequest>.IndexKeys.Ascending(a => a.UserId).Descending(a => a.CreatedAtUtc)), cancellationToken: ct);
     }
 }

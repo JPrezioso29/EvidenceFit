@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using EvidenceFit.Api;
-using EvidenceFit.Api.Local;
+using EvidenceFit.Api.Access;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
@@ -10,13 +10,13 @@ using Microsoft.Extensions.Configuration;
 namespace EvidenceFit.Api.Tests;
 
 /// <summary>
-/// The installed app's API (ADR-020): no MongoDB, no accounts, and only the window holding this launch's secret
+/// The installed app's API (ADR-020, ADR-022): no MongoDB, and only the window holding this launch's secret
 /// gets in. No database needed, so these run everywhere.
 /// </summary>
-public sealed class LocalModeTests : IAsyncLifetime
+public sealed class DesktopModeTests : IAsyncLifetime
 {
     private const string Token = "test-launch-token-0123456789";
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), "evidencefit-local-" + Guid.NewGuid().ToString("N"));
+    private readonly string _dir = Path.Combine(Path.GetTempPath(), "evidencefit-desktop-" + Guid.NewGuid().ToString("N"));
     private WebApplication _app = null!;
 
     public async Task InitializeAsync()
@@ -32,7 +32,7 @@ public sealed class LocalModeTests : IAsyncLifetime
             ["Evidence:ReverifyEveryHours"] = "0",
         });
         builder.WebHost.UseTestServer();
-        _app = EvidenceFitApp.Build(builder, AppMode.Local);
+        _app = EvidenceFitApp.Build(builder, AppMode.Desktop);
         await _app.StartAsync();
     }
 
@@ -88,12 +88,13 @@ public sealed class LocalModeTests : IAsyncLifetime
     public async Task With_the_secret_the_window_is_the_local_owner()
     {
         var me = await Client(true).GetFromJsonAsync<AccountViewDto>("/api/account/me");
-        Assert.True(me!.IsLocal);
+        Assert.True(me!.IsDesktopApp);
+        Assert.False(me.IsAdmin);
         Assert.Equal("local", me.Id);
     }
 
     [Fact]
-    public async Task Website_only_endpoints_do_not_exist()
+    public async Task Developer_page_and_sign_in_do_not_exist()
     {
         var client = Client(true);
         Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync("/api/account/login", new { email = "a@b.c", password = "x" })).StatusCode);
@@ -176,6 +177,6 @@ public sealed class LocalModeTests : IAsyncLifetime
     }
 
     private sealed record NameDto(string Id, string DisplayName);
-    private sealed record AccountViewDto(string Id, bool IsLocal);
+    private sealed record AccountViewDto(string Id, bool IsAdmin, bool IsDesktopApp);
     private sealed record IdDto(string Id);
 }

@@ -12,10 +12,16 @@ namespace EvidenceFit.Infrastructure.Stores.Local;
 public sealed class LocalOptions
 {
     /// <summary>
-    /// Folder for the user's data file and its automatic backups. Empty means Documents/EvidenceFit: a place
-    /// users can see, copy and (with OneDrive or similar) have synced, unlike hidden app folders.
+    /// Folder for the user's data file and its automatic backups. Empty means Documents/<see cref="FolderName"/>:
+    /// a place users can see, copy and (with OneDrive or similar) have synced, unlike hidden app folders.
     /// </summary>
     public string DataDirectory { get; set; } = "";
+
+    /// <summary>
+    /// The folder's name inside Documents. The developer's workbench sets "EvidenceFit-Developer" (its
+    /// appsettings.json), so test profiles never mix with the developer's own installed app's data.
+    /// </summary>
+    public string FolderName { get; set; } = "EvidenceFit";
 
     /// <summary>The evidence bundle shipped with the app. Empty means "evidence.json" next to the program.</summary>
     public string EvidenceFile { get; set; } = "";
@@ -24,7 +30,7 @@ public sealed class LocalOptions
     public int KeepDailyBackups { get; set; } = 14;
 
     public string ResolveDataDirectory() =>
-        string.IsNullOrWhiteSpace(DataDirectory) ? Path.Combine(DocumentsFolder(), "EvidenceFit") : DataDirectory;
+        string.IsNullOrWhiteSpace(DataDirectory) ? Path.Combine(DocumentsFolder(), FolderName) : DataDirectory;
 
     /// <summary>
     /// The user's Documents folder. Windows and macOS report it directly. On Linux .NET reports the home folder

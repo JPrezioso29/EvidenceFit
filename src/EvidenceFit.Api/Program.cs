@@ -1,10 +1,11 @@
 using EvidenceFit.Api;
-using EvidenceFit.Api.Local;
+using EvidenceFit.Api.Access;
 
-// The website. Everything is wired in EvidenceFitApp.cs, which the installed app (EvidenceFit.Desktop) shares.
+// The developer's evidence workbench, run from Visual Studio on the developer's PC only (ADR-022). Everything is
+// wired in EvidenceFitApp.cs, which the installed app (EvidenceFit.Desktop) shares.
 // "--export-evidence <file>" writes the evidence bundle the installed app ships with, then exits (ADR-020).
 var builder = WebApplication.CreateBuilder(args);
-var app = EvidenceFitApp.Build(builder, AppMode.Server);
+var app = EvidenceFitApp.Build(builder, AppMode.Developer);
 
 if (args.Length == 2 && args[0] == "--export-evidence")
 {

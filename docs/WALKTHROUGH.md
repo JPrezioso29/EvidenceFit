@@ -42,16 +42,17 @@ Exercise: run `dotnet test` and read `ProgressionEngineTests`. Each test name is
 | `Infrastructure/PubMed/SourceIngestionService.cs` | Import leaves sources untrusted; verification keeps statuses on network errors. |
 | `Infrastructure/Seed/*.cs` | The verified starting evidence. `SeedClaims` shows how to write a claim. |
 
-### The installed app's storage (10 min)
+### Storage and the two hosts (10 min)
 
 | File | Look for |
 |---|---|
-| `Infrastructure/Stores/StoreInterfaces.cs` | The contracts both storage kinds meet. |
+| `Infrastructure/Stores/StoreInterfaces.cs` | The contracts, and why evidence and personal data are stored apart. |
+| `Infrastructure/Stores/DeveloperEvidenceStore.cs` | The workbench: evidence in MongoDB, a person's own rules in the data file. |
 | `Infrastructure/Stores/Local/LocalDataFile.cs` | Safe writes (temporary file, then replace), daily backups, never overwriting an unreadable file. |
 | `Infrastructure/Stores/Local/LocalStores.cs` | Each store as a few lines over one in-memory document; evidence read-only, check results kept apart. |
 | `Infrastructure/Stores/Local/EvidenceBundle.cs` | What ships with each release, and the export the developer runs. |
-| `Api/EvidenceFitApp.cs` | Every difference between the website and the installed app, in one file. |
-| `Api/Local/LocalMode.cs` | The per-launch secret that replaces accounts. |
+| `Api/EvidenceFitApp.cs` | Every difference between the developer's workbench and the installed app, in one file. |
+| `Api/Access/AccessSetup.cs` | Who may call the API with no accounts: this computer only, plus the launch secret (app) or the browser's `Sec-Fetch-Site` report (workbench). |
 | `Desktop/Program.cs` | The whole desktop host: start the API, open the window, stop on close. |
 
 ## 4. The API (10 min): "how does a request flow?"
@@ -65,20 +66,17 @@ Exercise: run `dotnet test` and read `ProgressionEngineTests`. Each test name is
 | `Api/Services/WorkoutService.cs` | The feedback loop: next workout, log, "what changes next time". |
 | `Api/Services/PlanService.cs` | `AdjustAsync`: apply, regenerate, save only on success, record the outcome. |
 | `Api/Contracts/Inputs.cs` | Request DTOs, separate from domain types (prevents mass assignment). |
-| `Api/Identity/AuthSetup.cs` | Every sign-in setting in one place: cookie, default-deny policy, lockout, rate limit, admin role sync. |
-| `Api/Identity/ProfileOwnershipFilter.cs` | The single check that one account cannot reach another account's profile. |
-| `Api/Identity/MongoUserStore.cs` | How Identity accounts are stored in MongoDB (fields only, no security logic). |
-| `Infrastructure/Stores/PersonalDataStore.cs` | The one list of where personal data lives; export and deletion both use it. |
-| `tests/EvidenceFit.Api.Tests/ApiTests.cs` | The security and deletion guarantees, proven through real HTTP and MongoDB. |
+| `Api/Access/ProfileOwnershipFilter.cs` | The single check that a profile in the route exists and belongs to the owner. |
+| `tests/EvidenceFit.Api.Tests/ApiTests.cs` | The access and deletion guarantees, proven through real HTTP and MongoDB. |
 | `Core/Evidence/ClaimReview.cs` | Review schedule (Current, Due, Overdue), `ClaimRevision` (the approval record) and `NewerEvidence`. |
-| `Api/Controllers/AccountController.cs` | Register, sign in and out, change password; why errors never reveal who has an account. |
+| `Api/Controllers/AccountController.cs` | "Your data": where it is, backup, restore. |
 
 ## 5. The UI (15 min): "how is advice shown?"
 
 | File | Look for |
 |---|---|
-| `client/src/api/client.ts` | One `request` function; problem details become readable errors; a 401 signs the UI out. |
-| `client/src/auth.tsx`, `main.tsx` | Sign-in state mirrored from the server; nothing renders but the sign-in page until signed in. |
+| `client/src/api/client.ts` | One `request` function; problem details become readable errors; a 401 shows the "cannot open your data" page. |
+| `client/src/auth.tsx`, `main.tsx` | Which links to show (Developer, desktop link handling), mirrored from the server; no sign-in. |
 | `client/src/components/Evidence.tsx` | `RecommendationView`, the single path for showing advice. |
 | `client/src/pages/WorkoutPage.tsx` | Logging weight, reps and RIR; the "what changes next time" screen. |
 | `client/src/pages/ProgressPage.tsx` | Two SVG charts with hover details and table views; no charting library. |

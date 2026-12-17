@@ -41,8 +41,7 @@ code { background: var(--bg); padding: 1px 4px; border-radius: 4px; }
 .who { margin-left: auto; color: var(--muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .who button { padding: 4px 10px; }
 /* Sign-in page: one narrow column with stacked fields. */
-.sign-in { max-width: 420px; margin: 40px auto 0; }
-.sign-in form { display: flex; flex-direction: column; gap: 12px; }
+.gate { max-width: 420px; margin: 40px auto 0; }
 main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px; }
 .footer { padding: 16px 24px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--surface); }
 

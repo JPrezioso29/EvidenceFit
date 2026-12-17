@@ -10,7 +10,7 @@ import { RuleEditor } from '../components/RuleEditor';
 interface AdminData { sources: SourceWithTrust[]; rules: SourceRule[]; claims: ClaimWithStatus[]; notes: AdjustmentRequest[] }
 
 /**
- * Developer tools, for accounts with the Admin role (emails listed in Admin:Emails; the server checks it). The evidence workflow, top to bottom:
+ * Developer tools, only in the developer's workbench on this PC (the server checks it, ADR-022). The evidence workflow, top to bottom:
  * 1. Import candidate papers from PubMed. 2. Read them. 3. Write or edit a claim citing them.
  * 4. Whitelist the sources. 5. Approve the claim. Nothing reaches users until steps 4 and 5 are done.
  */

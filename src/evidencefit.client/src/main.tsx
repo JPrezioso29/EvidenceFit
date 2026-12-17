@@ -5,23 +5,34 @@ import App from './App';
 import { AuthProvider, useAuth } from './auth';
 import { ProfileProvider } from './profile';
 import LicensesPage from './pages/LicensesPage';
-import SignInPage from './pages/SignInPage';
 import './styles.css';
 
 /**
- * Nothing but the sign-in page is shown until someone is signed in. Keying the profile state on the account id
- * throws all of it away on sign-out, so the next person to sign in on this browser starts clean.
+ * There is no sign-in (ADR-022). The app shows nothing but an explanation only when the server refused this page:
+ * in the installed app, a window opened without the launch secret. Keying the profile state on the owner id means
+ * it starts clean if that ever changes.
  */
 function Gate() {
   const { account, loading } = useAuth();
   if (loading) return <p className="app">Loading…</p>;
-  // Licence terms must be readable without signing in.
+  // Licence terms must be readable whatever happens.
   if (!account && window.location.pathname === '/licenses') return <div className="app"><main><LicensesPage /></main></div>;
-  if (!account) return <div className="app"><main><SignInPage /></main></div>;
+  if (!account) return <div className="app"><main><NoAccess /></main></div>;
   return (
     <ProfileProvider key={account.id} accountId={account.id}>
       <App />
     </ProfileProvider>
+  );
+}
+
+function NoAccess() {
+  return (
+    <section className="gate">
+      <h1>EvidenceFit cannot open your data here</h1>
+      <p>Your data opens only in the EvidenceFit window. Close this window and start EvidenceFit again.</p>
+      {/* A full page load, not a router link: the gate checks the address when it renders. */}
+      <p className="muted"><a href="/licenses">Open-source licences</a></p>
+    </section>
   );
 }
 

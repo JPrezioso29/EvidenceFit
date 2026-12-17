@@ -14,7 +14,7 @@ Done looks like this:
 
 1. The app installs on phones and desktop computers.
 2. All personal data (profiles, plans, workouts, bodyweight, notes, personal source rules) is stored on the device, with backup to a file and restore from one. Users have no accounts.
-3. The shared evidence (sources, claims, PubMed checks) stays on the server, where the developer page keeps its sign-in.
+3. The shared evidence (sources, claims, PubMed checks) stays in the developer's workbench (MongoDB); no sign-in anywhere (ADR-022).
 4. Every guarantee in docs/EVIDENCE-POLICY.md still holds: citations on all advice, "no answer" without a trusted source, retraction withholding, and the AI-authorship disclosure.
 5. Tests cover the new storage and backup paths, and the docs are updated.
 
@@ -42,11 +42,12 @@ Done looks like this:
 
 - **2026-12-17: Windows desktop app built** (ADR-020): Photino window, on-device data file with daily backups, backup and restore (also of website exports), no accounts, evidence built into each release, on-device PubMed checks, open-source licences screen. Done-criteria 2, 4 and 5 are met for Windows; criterion 1 is met for Windows only.
 - **2026-12-17: macOS and Linux builds** (ADR-021): built and packaged on Windows for Linux, Apple Silicon and Intel Macs, with a CI job that runs each on GitHub's machines. All four packages start and pass the smoke test on GitHub's machines (private repository JPrezioso29/EvidenceFit, first run 2026-12-17). Not yet clicked through by a person on a Mac or Linux screen.
+- **2026-12-17: website sign-in removed** (ADR-022): no accounts anywhere. The API project is now the developer's workbench on this PC; its test profiles live in a data file like the app's, and MongoDB holds only the evidence. Old personal-data collections are left untouched.
 - **Next:** Android (MAUI), then iPhone (needs a Mac and Apple's yearly fee: the owner's decision).
-- **Owner decisions waiting:** Apple notarization (paid; without it macOS needs "Open Anyway" once); a licence for EvidenceFit itself; whether to sign the Windows app (costs money; without it SmartScreen warns on first run); whether to move the "Valerie" profile into the app (Download my data on the website, then Restore in the app).
+- **Owner decisions waiting:** Apple notarization (paid; without it macOS needs "Open Anyway" once); a licence for EvidenceFit itself; whether to sign the Windows app (costs money; without it SmartScreen warns on first run); whether to move the "Valerie" profile into the app (it is still in MongoDB, untouched; moving it now needs a small one-off export script, since website sign-in is gone) or delete the old personal-data collections.
 
 ## Open items carried over
 
-- No password reset exists (it goes away with accounts, except on the developer sign-in).
+- ~~No password reset exists~~ Settled: accounts were removed (ADR-022).
 - The ownerless profiles E2E Tester and UI Tester are kept at the owner's request.
 - No git repository exists yet, so the CI workflow in `.github/workflows/ci.yml` does not run anywhere.

@@ -1,5 +1,5 @@
 using EvidenceFit.Api;
-using EvidenceFit.Api.Local;
+using EvidenceFit.Api.Access;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 using Photino.NET;
@@ -39,7 +39,7 @@ public static class Program
         builder.Configuration["Launch:Token"] = token;
         builder.Logging.AddDebug();
 
-        var app = EvidenceFitApp.Build(builder, AppMode.Local);
+        var app = EvidenceFitApp.Build(builder, AppMode.Desktop);
         app.StartAsync().GetAwaiter().GetResult();
         var address = app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
         // For scripts/smoke-test-desktop.ps1. The address only: the launch secret is never printed or logged.

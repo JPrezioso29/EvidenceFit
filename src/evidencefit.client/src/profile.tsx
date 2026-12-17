@@ -2,9 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { api } from './api/client';
 import type { UserProfile } from './api/types';
 
-// Which training profile of the signed-in account is active. The id is kept in localStorage, per account, so a
-// reload keeps the same profile. It is only a preference: the server refuses (404) any profile the account does
-// not own, and then this file forgets the id.
+// Which training profile on this device is active. The id is kept in localStorage, so a reload keeps the same
+// profile. It is only a preference: the server answers 404 for a profile that no longer exists, and then this
+// file forgets the id.
 
 const storageKeyFor = (accountId: string) => `evidencefit.profileId.${accountId}`;
 
@@ -26,8 +26,8 @@ export function ProfileProvider({ accountId, children }: { accountId: string; ch
 
   const refresh = useCallback(async () => {
     if (!id) {
-      // Nothing remembered on this browser (for example the first sign-in here): open the account's first
-      // profile, if it has one. The list only ever contains this account's own profiles.
+      // Nothing remembered on this browser (for example the first start): open the first
+      // profile, if there is one.
       try {
         const first = (await api.profiles.list())[0];
         if (first) {
@@ -46,7 +46,7 @@ export function ProfileProvider({ accountId, children }: { accountId: string; ch
     try {
       setProfileState(await api.profiles.get(id));
     } catch {
-      // The stored id no longer exists or belongs to another account: forget it.
+      // The stored id no longer exists (deleted, or a backup was restored): forget it.
       localStorage.removeItem(STORAGE_KEY);
       setId(null);
       setProfileState(null);

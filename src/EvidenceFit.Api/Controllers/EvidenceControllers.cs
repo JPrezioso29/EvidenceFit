@@ -1,5 +1,5 @@
 using EvidenceFit.Api.Contracts;
-using EvidenceFit.Api.Identity;
+using EvidenceFit.Api.Access;
 using EvidenceFit.Core.Evidence;
 using EvidenceFit.Infrastructure.PubMed;
 using EvidenceFit.Infrastructure.Stores;
@@ -91,12 +91,12 @@ public sealed class EvidenceController(IEvidenceStore store, IProfileStore profi
 
 /// <summary>
 /// Developer-only endpoints: import and verify sources, global whitelist/blacklist, and claim review.
-/// Only accounts with the Admin role (granted by email in Admin:Emails, see <see cref="AdminRoleSync"/>).
+/// Only in the developer's workbench, which grants the Admin role to its own pages (Access/AccessSetup.cs, ADR-022).
 /// </summary>
 [ApiController]
 [Route("api/admin")]
 [Authorize(Roles = AppRoles.Admin)]
-[Local.ServerOnly] // evidence is edited on the developer's server and ships with each app release (ADR-020)
+[DeveloperOnly] // evidence is edited in the developer's workbench and ships with each app release (ADR-020)
 public sealed class AdminController(IEvidenceStore store, SourceIngestionService ingestion, IAdjustmentStore adjustments) : ControllerBase
 {
     /// <summary>Recorded on imports, rules and approvals: the email of the developer who made the change.</summary>

@@ -17,7 +17,6 @@ public sealed class StartupTasks(IServiceProvider services, ILogger<StartupTasks
         try
         {
             await db.EnsureIndexesAsync(ct);
-            await Identity.MongoUserStore.EnsureIndexesAsync(db, ct);
             await services.GetRequiredService<DatabaseSeeder>().SeedAsync(ct);
         }
         catch (TimeoutException ex)

@@ -198,16 +198,16 @@ export interface VerificationReport {
 
 // ---------- Profile and training ----------
 
-/** The signed-in account (AccountController.AccountView). */
+/** The caller (AccountController.AccountView). There are no accounts: data lives on this device (ADR-022). */
 export interface AccountView {
   id: string;
-  email: string;
+  /** True in the developer's workbench: shows the Developer page. */
   isAdmin: boolean;
-  /** True in the installed app: no accounts, data in a file on this device (ADR-020). */
-  isLocal: boolean;
+  /** True in the installed app's window, which has no address bar: new-tab links open in the browser. */
+  isDesktopApp: boolean;
 }
 
-/** Where the installed app keeps its data (LocalAccountController.LocalDataInfo). */
+/** Where the installed app keeps its data (AccountController.LocalDataInfo). */
 export interface LocalDataInfo {
   dataFile: string;
   backupFolder: string;

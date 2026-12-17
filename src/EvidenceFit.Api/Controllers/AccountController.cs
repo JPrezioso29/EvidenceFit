@@ -1,176 +1,73 @@
-using System.ComponentModel.DataAnnotations;
-using EvidenceFit.Api.Identity;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
-using EvidenceFit.Infrastructure.Stores;
-using Microsoft.AspNetCore.RateLimiting;
+using EvidenceFit.Api.Access;
+using EvidenceFit.Infrastructure.Stores.Local;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EvidenceFit.Api.Controllers;
 
-public sealed class CredentialsInput
-{
-    [Required, EmailAddress, StringLength(254)] public string Email { get; set; } = "";
-    [Required, StringLength(200)] public string Password { get; set; } = "";
-    /// <summary>Keep the session after the browser closes (up to 14 days, renewed while in use).</summary>
-    public bool RememberMe { get; set; } = true;
-}
+/// <summary>Where the data lives, shown on the "Your data" page so people can find and copy it.</summary>
+public sealed record LocalDataInfo(string DataFile, string BackupFolder, DateTime? LastSavedUtc, int Profiles);
 
-public sealed class ChangePasswordInput
-{
-    [Required, StringLength(200)] public string CurrentPassword { get; set; } = "";
-    [Required, StringLength(200)] public string NewPassword { get; set; } = "";
-}
-
-public sealed class DeleteAccountInput
-{
-    /// <summary>Asked again so that an unattended, signed-in browser cannot be used to delete the account.</summary>
-    [Required, StringLength(200)] public string Password { get; set; } = "";
-}
-
-/// <summary>Who is signed in. <c>IsLocal</c> is true in the installed app, which has no accounts (ADR-020).</summary>
-public sealed record AccountView(string Id, string Email, bool IsAdmin, bool IsLocal = false);
-
-/// <summary>The full export: the account (no password hash or security fields) and every profile's data.</summary>
-public sealed record AccountExport(DateTime ExportedAtUtc, string Email, DateTime AccountCreatedAtUtc, IReadOnlyList<ProfileData> Profiles);
+/// <summary>What the screens need to know about the caller. There are no accounts (ADR-022).</summary>
+/// <param name="Id">The owner id profiles are stored under (always <c>LocalOwner.Id</c>).</param>
+/// <param name="IsAdmin">True in the developer's workbench: shows the Developer page.</param>
+/// <param name="IsDesktopApp">True in the installed app's window, which has no address bar: links open in the browser.</param>
+public sealed record AccountView(string Id, bool IsAdmin, bool IsDesktopApp);
 
 /// <summary>
-/// Create an account, sign in and out, and change the password. Passwords are hashed by Identity and never
-/// logged or returned. Error messages for sign-in are deliberately the same for "no such account" and
-/// "wrong password", so the endpoint cannot be used to discover who has an account.
+/// The person's data on this device: where it is, backup, and restore. The same in both hosts; there is nothing
+/// to register, sign in to, or sign out of.
 /// </summary>
 [ApiController]
 [Route("api/account")]
-[Local.ServerOnly] // the installed app has no accounts; Local/LocalAccountController.cs takes this route there
-public sealed class AccountController(UserManager<AppUser> users, SignInManager<AppUser> signIn, AdminRoleSync adminRoles,
-    IProfileStore profiles, IPersonalDataStore personalData, ILogger<AccountController> log) : ControllerBase
+public sealed class AccountController(LocalDataFile data, HostMode host) : ControllerBase
 {
-    private const string BadCredentials = "Email or password is incorrect.";
-
-    // Used to spend the same time hashing when the email is unknown as when the password is wrong, so response
-    // timing does not reveal whether an account exists.
-    private static readonly Lazy<string> DummyHash = new(() => new PasswordHasher<AppUser>().HashPassword(new AppUser(), Guid.NewGuid().ToString()));
-
-    /// <summary>The signed-in account, or 204 when nobody is signed in. The client calls this on start-up.</summary>
+    /// <summary>The caller, or 204 when the request did not get in (desktop: no launch secret).</summary>
     [HttpGet("me")]
     [AllowAnonymous]
-    public async Task<ActionResult<AccountView>> Me()
+    public ActionResult<AccountView> Me() =>
+        User.AccountId() is { } id
+            ? new AccountView(id, User.IsInRole(AppRoles.Admin), host.Mode == AppMode.Desktop)
+            : NoContent();
+
+    [HttpGet("data")]
+    public async Task<LocalDataInfo> Info(CancellationToken ct)
     {
-        var user = await users.GetUserAsync(User);
-        return user is null ? NoContent() : View(user);
+        // A record, not a tuple: reads return JSON copies, and a tuple's values are fields, which JSON skips.
+        return await data.ReadAsync(d => new LocalDataInfo(data.FilePath, data.BackupDirectory,
+            d.Profiles.Count == 0 ? null : d.SavedAtUtc, d.Profiles.Count), ct);
     }
 
-    [HttpPost("register")]
-    [AllowAnonymous]
-    [EnableRateLimiting(AuthSetup.AuthRateLimitPolicy)]
-    public async Task<ActionResult<AccountView>> Register(CredentialsInput input)
+    /// <summary>Downloads a complete backup: the data file itself. Restoring it brings everything back.</summary>
+    [HttpGet("backup")]
+    public async Task<IActionResult> Backup(CancellationToken ct)
     {
-        var email = input.Email.Trim();
-        var user = new AppUser { UserName = email, Email = email };
-        var result = await users.CreateAsync(user, input.Password);
-        if (!result.Succeeded)
-        {
-            // Duplicate-account errors get one neutral message; password-rule errors are shown as they are.
-            var duplicate = result.Errors.Any(e => e.Code is "DuplicateEmail" or "DuplicateUserName");
-            return ValidationProblem(duplicate
-                ? "Could not create an account with that email. If you already have one, sign in instead."
-                : string.Join(" ", result.Errors.Select(e => e.Description)));
-        }
-
-        await adminRoles.SyncAsync(user);
-        await signIn.SignInAsync(user, input.RememberMe);
-        return View(user);
-    }
-
-    [HttpPost("login")]
-    [AllowAnonymous]
-    [EnableRateLimiting(AuthSetup.AuthRateLimitPolicy)]
-    public async Task<ActionResult<AccountView>> Login(CredentialsInput input)
-    {
-        var user = await users.FindByEmailAsync(input.Email.Trim());
-        if (user is null)
-        {
-            users.PasswordHasher.VerifyHashedPassword(new AppUser(), DummyHash.Value, input.Password);
-            return Problem(title: BadCredentials, statusCode: StatusCodes.Status401Unauthorized);
-        }
-
-        var check = await signIn.CheckPasswordSignInAsync(user, input.Password, lockoutOnFailure: true);
-        if (check.IsLockedOut)
-            return Problem(title: "Too many wrong passwords", detail: "This account is locked for 15 minutes. Try again later.",
-                statusCode: StatusCodes.Status429TooManyRequests);
-        if (!check.Succeeded)
-            return Problem(title: BadCredentials, statusCode: StatusCodes.Status401Unauthorized);
-
-        // Roles are written into the cookie at sign-in, so sync them first.
-        await adminRoles.SyncAsync(user);
-        await signIn.SignInAsync(user, input.RememberMe);
-        return View(user);
-    }
-
-    [HttpPost("logout")]
-    [AllowAnonymous] // signing out when already signed out is harmless
-    public async Task<IActionResult> Logout()
-    {
-        await signIn.SignOutAsync();
-        return NoContent();
-    }
-
-    /// <summary>Changes the password. Other sessions of this account are signed out within 5 minutes; this one stays signed in.</summary>
-    [HttpPost("change-password")]
-    public async Task<IActionResult> ChangePassword(ChangePasswordInput input)
-    {
-        var user = await users.GetUserAsync(User);
-        if (user is null) return Unauthorized();
-        var result = await users.ChangePasswordAsync(user, input.CurrentPassword, input.NewPassword);
-        if (!result.Succeeded)
-            return ValidationProblem(string.Join(" ", result.Errors.Select(e => e.Code == "PasswordMismatch" ? "The current password is incorrect." : e.Description)));
-        await signIn.RefreshSignInAsync(user);
-        return NoContent();
+        var all = await data.ReadAsync(d => d, ct);
+        return File(JsonSerializer.SerializeToUtf8Bytes(all, LocalJson.Options), "application/json",
+            $"evidencefit-backup-{DateTime.UtcNow:yyyy-MM-dd}.json");
     }
 
     /// <summary>
-    /// Downloads everything stored about the signed-in account as one JSON file: every profile with its plans,
-    /// workouts, bodyweight, change requests and source rules. Readable by people and other programs.
+    /// Replaces all data on this device with a backup, or with a "Download my data" export from the former website accounts.
+    /// The current data is first copied to the backups folder, so a restore can be undone.
     /// </summary>
-    [HttpGet("export")]
-    public async Task<IActionResult> Export(CancellationToken ct)
+    [HttpPost("restore")]
+    [RequestSizeLimit(50_000_000)]
+    public async Task<IActionResult> Restore(IFormFile file, CancellationToken ct)
     {
-        var user = await users.GetUserAsync(User);
-        if (user is null) return Unauthorized();
-        var data = new List<ProfileData>();
-        foreach (var p in await profiles.ListForOwnerAsync(user.Id, ct))
-            if (await personalData.ExportProfileAsync(p.Id, ct) is { } d) data.Add(d);
-
-        var export = new AccountExport(DateTime.UtcNow, user.Email, user.CreatedAtUtc, data);
-        var json = JsonSerializer.SerializeToUtf8Bytes(export, HttpContext.RequestServices
-            .GetRequiredService<Microsoft.Extensions.Options.IOptions<JsonOptions>>().Value.JsonSerializerOptions);
-        return File(json, "application/json", $"evidencefit-export-{DateTime.UtcNow:yyyy-MM-dd}.json");
+        using var buffer = new MemoryStream();
+        await file.CopyToAsync(buffer, ct);
+        PersonalData restored;
+        try
+        {
+            restored = BackupFile.Parse(buffer.ToArray());
+        }
+        catch (InvalidDataException ex)
+        {
+            return Problem(title: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+        }
+        await data.ReplaceAllAsync(restored, ct);
+        return Ok(new { profiles = restored.Profiles.Count, workouts = restored.Workouts.Count });
     }
-
-    /// <summary>
-    /// Permanently deletes the account and all of its profiles' data, then signs out. Needs the password.
-    /// Other signed-in browsers lose access within 5 minutes (their session no longer matches an account).
-    /// </summary>
-    [HttpPost("delete")]
-    [EnableRateLimiting(AuthSetup.AuthRateLimitPolicy)]
-    public async Task<IActionResult> Delete(DeleteAccountInput input, CancellationToken ct)
-    {
-        var user = await users.GetUserAsync(User);
-        if (user is null) return Unauthorized();
-        if (!await users.CheckPasswordAsync(user, input.Password))
-            return Problem(title: "The password is incorrect.", statusCode: StatusCodes.Status400BadRequest);
-
-        // Personal data first, the account last: if anything fails, the account still exists to retry with.
-        foreach (var p in await profiles.ListForOwnerAsync(user.Id, ct))
-            await personalData.DeleteProfileAsync(p.Id, ct);
-        var result = await users.DeleteAsync(user);
-        if (!result.Succeeded) return Problem(title: "The account could not be deleted. Try again.", statusCode: StatusCodes.Status500InternalServerError);
-
-        await signIn.SignOutAsync();
-        log.LogInformation("Account {AccountId} deleted by its owner", user.Id); // the id only: no personal data in logs
-        return NoContent();
-    }
-
-    private AccountView View(AppUser user) => new(user.Id, user.Email, user.Roles.Contains(AppRoles.Admin));
 }

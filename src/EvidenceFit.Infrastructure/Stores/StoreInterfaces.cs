@@ -4,10 +4,12 @@ using EvidenceFit.Core.Training;
 
 namespace EvidenceFit.Infrastructure.Stores;
 
-// The data-access contracts. Two implementations exist (docs/DECISIONS.md, ADR-020):
-//   - Mongo*Store: the server, used by the developer's evidence workbench and the hosted web version.
-//   - Local*Store (Stores/Local): the installed app, where personal data lives in a file on the user's device.
-// Services, controllers and the Core engines only see these interfaces, so they behave the same in both.
+// The data-access contracts (docs/DECISIONS.md, ADR-020 and ADR-022). Two kinds of data, stored apart:
+//   - Evidence (sources, claims, developer rules, exercises): MongoDB on the developer's PC (MongoEvidenceStore,
+//     MongoExerciseStore), edited there and shipped inside each app release (LocalEvidenceStore reads that copy).
+//   - Personal data (profiles, plans, workouts, bodyweight, notes, a person's own rules): always a file on the
+//     device (Stores/Local). The developer's own test profiles too: personal data is never in MongoDB.
+// Services, controllers and the Core engines only see these interfaces, so they behave the same everywhere.
 
 public interface IEvidenceStore
 {
@@ -82,6 +84,15 @@ public interface IAdjustmentStore
     /// <summary>Free-text notes from all profiles (developer page on the server; the installed app has one user).</summary>
     Task<List<AdjustmentRequest>> NotesAsync(CancellationToken ct = default);
 }
+
+/// <summary>Everything stored about one training profile, as exported.</summary>
+public sealed record ProfileData(
+    UserProfile Profile,
+    List<TrainingPlan> Plans,
+    List<WorkoutLog> Workouts,
+    List<BodyweightEntry> Bodyweight,
+    List<AdjustmentRequest> Adjustments,
+    List<SourceRule> SourceRules);
 
 public interface IPersonalDataStore
 {

@@ -27,14 +27,14 @@ Prerequisites (all free): Visual Studio 2026 (or the .NET 10 SDK), and MongoDB, 
    dotnet run --project src/EvidenceFit.Api --launch-profile http
    ```
 
-3. Create an account on the sign-in page, then create a profile, generate a plan, and log a workout.
+3. The app opens straight away: there is no sign-in (ADR-022). Create a profile, generate a plan, and log a workout. This run is the developer's workbench: test profiles are saved to `Documents\EvidenceFit-Developer`, the evidence to MongoDB.
 
 On first start the API creates indexes and seeds 44 exercises, 24 PubMed-verified sources and 28 reviewed claims. It then re-checks every source against PubMed in the background, and again every day (this is how retracted papers are caught), and looks for newer reviews of each claim's topic. No human reviews the research: claims citing retracted papers are withheld automatically, and advice lists newer reviews on its topic for users to read. Every page says the evidence summaries were written by an AI. See docs/EVIDENCE-POLICY.md. Seeding only inserts what is missing, so new seed evidence also reaches an existing database.
 
 ## Desktop app (Windows, macOS, Linux)
 
 The installed app keeps everything on the computer: no account, no server. It runs the same screens and advice
-logic as the website, with the evidence built in (docs/DECISIONS.md, ADR-020).
+logic as the developer's workbench, with the evidence built in (docs/DECISIONS.md, ADR-020).
 
 - **Run it from Visual Studio:** build the React app once (`npm run build` in `src/evidencefit.client`), then set
   `EvidenceFit.Desktop` as the startup project and press F5.
@@ -52,15 +52,11 @@ logic as the website, with the evidence built in (docs/DECISIONS.md, ADR-020).
 
 ## Developer page
 
-`/admin` in the app (the "Developer" link) manages the evidence base: import papers from PubMed, verify sources, whitelist or blacklist globally, write and approve claims, and read user notes. Only accounts with the Admin role see it. The role goes to the emails listed in `Admin:Emails`. In development that is `admin@evidencefit.test` (from `appsettings.Development.json`): create an account with that email on the sign-in page and it becomes a developer. For anything else, list real emails outside source control, for example:
+`/admin` in the workbench (the "Developer" link) manages the evidence base: import papers from PubMed, verify sources, whitelist or blacklist globally, write and approve claims, and read the notes from your test profiles. It exists only in the workbench, never in the installed app.
 
-```powershell
-dotnet user-secrets set "Admin:Emails:0" "you@example.com" --project src/EvidenceFit.Api
-```
+## No accounts
 
-## Accounts
-
-Everyone signs in with an email and a password (at least 10 characters). Each account sees only its own profiles. There is no password reset by email yet (the app sends no email). Click your email in the top bar to change your password, download all your data as JSON, delete a profile, or delete your account. See `docs/DECISIONS.md`, ADR-011, for how sign-in works and why.
+There is no sign-in anywhere (ADR-022). The workbench answers only this computer and only its own browser pages: requests from other web sites are refused using the browser's `Sec-Fetch-Site` header. The installed app answers only its own window (a secret per launch). "Your data" in the top bar shows where the data file is, saves a backup, restores one, and deletes a profile.
 
 ## Tests
 
@@ -75,7 +71,7 @@ cd src/evidencefit.client; npm test
 There are two C# test projects:
 
 - `tests/EvidenceFit.Core.Tests`: the trust rules, the evidence gate, retraction handling, plan generation, progression, stall detection, chart data, nutrition and the seed data's integrity. No database needed.
-- `tests/EvidenceFit.Api.Tests`: the whole API in memory against a real MongoDB: sign-in, one account never reaching another's data, admin access, lockout, export, deletion leaving nothing behind, retractions and seeding. Each run uses its own throwaway database (`evidencefit_test_<random>`) and drops it afterwards, so your data is never touched. It uses MongoDB on `localhost:27017`, or the address in the `EVIDENCEFIT_TEST_MONGO` environment variable. Without MongoDB, skip these tests:
+- `tests/EvidenceFit.Api.Tests`: the whole API in memory. The workbench against a real MongoDB: other web sites refused, no sign-in endpoints, personal data kept out of MongoDB, deletion leaving nothing behind, retractions, seeding and the approval record. The installed app's host (no database): the launch secret, backup and restore. Each run uses its own throwaway database (`evidencefit_test_<random>`) and drops it afterwards, so your data is never touched. It uses MongoDB on `localhost:27017`, or the address in the `EVIDENCEFIT_TEST_MONGO` environment variable. Without MongoDB, skip these tests:
 
 ```powershell
 dotnet test --filter "Category!=Database"

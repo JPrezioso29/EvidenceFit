@@ -8,15 +8,15 @@ export class ApiError extends Error {
 }
 
 /**
- * Fired when the server answers 401 to a data request: the session expired, or the password was changed in
- * another browser. auth.tsx listens and shows the sign-in page.
+ * Fired when the server answers 401: this page may not use the data. In the installed app that means the window
+ * lost its launch secret; auth.tsx listens and asks the person to reopen the app.
  */
-export const SIGNED_OUT_EVENT = 'evidencefit:signed-out';
+export const NO_ACCESS_EVENT = 'evidencefit:no-access';
 
 /**
  * The only function that talks to the server. 204 becomes null; any non-2xx becomes an ApiError whose message
  * combines the problem title, detail and validation errors, so pages can just show `error.message`.
- * The sign-in cookie is HttpOnly: this code never sees it, the browser sends it automatically (same origin).
+ * The installed app's launch cookie is HttpOnly: this code never sees it, the browser sends it (same origin).
  */
 async function request<T>(method: string, path: string, body?: unknown): Promise<T | null> {
   const headers: Record<string, string> = { Accept: 'application/json' };
@@ -24,7 +24,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
   const res = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   if (res.status === 204) return null;
-  if (res.status === 401 && !path.startsWith('/account/')) window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+  if (res.status === 401) window.dispatchEvent(new Event(NO_ACCESS_EVENT));
   if (!res.ok) {
     let message = `${res.status} ${res.statusText}`;
     try {
@@ -50,23 +50,13 @@ const must = <T>(v: T | null): T => {
 
 export const api = {
   account: {
-    /** The signed-in account, or null when nobody is signed in. */
+    /** The caller, or null when the request did not get in (the installed app opened without its launch secret). */
     me: () => get<AccountView>('/account/me'),
-    register: async (email: string, password: string, rememberMe: boolean) =>
-      must(await post<AccountView>('/account/register', { email, password, rememberMe })),
-    login: async (email: string, password: string, rememberMe: boolean) =>
-      must(await post<AccountView>('/account/login', { email, password, rememberMe })),
-    logout: () => post<void>('/account/logout'),
-    changePassword: (currentPassword: string, newPassword: string) =>
-      post<void>('/account/change-password', { currentPassword, newPassword }),
-    /** Same-origin link: the browser sends the sign-in cookie and saves the file. */
-    exportUrl: '/api/account/export',
-    deleteAccount: (password: string) => post<void>('/account/delete', { password }),
-    // ----- Installed app only (Local/LocalAccountController.cs) -----
+    // ----- Your data (Controllers/AccountController.cs) -----
     dataInfo: async () => must(await get<LocalDataInfo>('/account/data')),
     /** Same-origin link to a complete backup file. */
     backupUrl: '/api/account/backup',
-    /** Replaces all data on this device with a backup or a website export. Not JSON, so it skips request(). */
+    /** Replaces all data on this device with a backup or a former website export. Not JSON, so it skips request(). */
     restore: async (file: File) => {
       const form = new FormData();
       form.append('file', file);
@@ -85,7 +75,7 @@ export const api = {
     },
   },
   shell: {
-    /** Installed app only: opens a web address in the person's own browser (Local/LocalAccountController.cs). */
+    /** Installed app only: opens a web address in the person's own browser (Controllers/ShellController.cs). */
     open: (url: string) => post<void>('/shell/open', { url }),
   },
   licenses: {

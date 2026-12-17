@@ -9,124 +9,103 @@ using MongoDB.Driver;
 
 namespace EvidenceFit.Api.Tests;
 
-/// <summary>Sign-in, default deny, and the one-account-cannot-reach-another rule, through real HTTP and MongoDB.</summary>
+/// <summary>
+/// Who may use the developer's workbench (ADR-022): its own pages and programs on this PC, never another web site.
+/// The test client sends no Sec-Fetch-Site header, like a program that is not a browser.
+/// </summary>
 [Collection("api"), Trait("Category", "Database")]
-public sealed class SecurityTests(ApiFactory api)
+public sealed class WorkbenchAccessTests(ApiFactory api)
 {
+    private async Task<HttpStatusCode> GetFrom(string site, string path)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Add("Sec-Fetch-Site", site);
+        return (await api.CreateClient().SendAsync(request)).StatusCode;
+    }
+
     [Theory]
     [InlineData("/api/profiles")]
-    [InlineData("/api/exercises")]
+    [InlineData("/api/account/backup")]
     [InlineData("/api/admin/claims")]
-    [InlineData("/api/account/export")]
-    public async Task Data_endpoints_require_sign_in(string path)
+    public async Task Other_sites_are_refused_and_the_own_page_gets_in(string path)
     {
-        var response = await api.CreateClient().GetAsync(path);
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, await GetFrom("cross-site", path));
+        // Another web app on localhost (a different port) is "same-site", not "same-origin".
+        Assert.Equal(HttpStatusCode.Unauthorized, await GetFrom("same-site", path));
+        Assert.Equal(HttpStatusCode.OK, await GetFrom("same-origin", path));
+        Assert.Equal(HttpStatusCode.OK, await GetFrom("none", path));
     }
 
     [Fact]
-    public async Task Me_is_empty_when_signed_out()
+    public async Task A_post_from_another_site_changes_nothing()
     {
-        Assert.Equal(HttpStatusCode.NoContent, (await api.CreateClient().GetAsync("/api/account/me")).StatusCode);
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/profiles") { Content = JsonContent.Create(ApiFactory.NewProfile("Forged")) };
+        request.Headers.Add("Sec-Fetch-Site", "cross-site");
+        Assert.Equal(HttpStatusCode.Unauthorized, (await api.CreateClient().SendAsync(request)).StatusCode);
+        Assert.DoesNotContain("Forged", api.DataFileTextOrEmpty());
     }
 
     [Fact]
-    public async Task One_account_cannot_read_or_change_another_accounts_profile()
+    public async Task Another_host_name_is_refused()
     {
-        var alice = await api.SignedInAsync();
-        var bob = await api.SignedInAsync();
-        var id = await ApiFactory.ProfileWithDataAsync(alice);
-
-        Assert.Empty(await bob.GetFromJsonAsync<JsonElement[]>("/api/profiles") ?? []);
-        foreach (var path in new[] { "", "/plan", "/plan/history", "/workouts", "/workouts/next", "/workouts/progress", "/guidance", "/evidence/rules" })
-            Assert.Equal(HttpStatusCode.NotFound, (await bob.GetAsync($"/api/profiles/{id}{path}")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await bob.PutAsJsonAsync($"/api/profiles/{id}", ApiFactory.NewProfile("Hijack"))).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await bob.DeleteAsync($"/api/profiles/{id}")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await bob.PostAsync($"/api/profiles/{id}/plan/generate", null)).StatusCode);
-
-        // Alice still has everything.
-        Assert.Equal(HttpStatusCode.OK, (await alice.GetAsync($"/api/profiles/{id}")).StatusCode);
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/profiles");
+        request.Headers.Host = "evil.example";
+        Assert.Equal(HttpStatusCode.BadRequest, (await api.CreateClient().SendAsync(request)).StatusCode);
     }
 
     [Fact]
-    public async Task Developer_pages_need_the_admin_role()
+    public async Task The_workbench_is_the_developer_and_has_no_sign_in()
     {
-        var user = await api.SignedInAsync();
-        Assert.Equal(HttpStatusCode.Forbidden, (await user.GetAsync("/api/admin/claims")).StatusCode);
-
-        var admin = await api.SignedInAsync(ApiFactory.AdminEmail);
-        Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/admin/claims")).StatusCode);
-    }
-
-    [Fact]
-    public async Task Five_wrong_passwords_lock_the_account()
-    {
-        var email = $"lock-{Guid.NewGuid():N}@example.test";
-        await api.SignedInAsync(email);
         var client = api.CreateClient();
-        for (var i = 0; i < 5; i++)
-            await client.PostAsJsonAsync("/api/account/login", new { email, password = "wrong wrong wrong" });
-
-        var right = await client.PostAsJsonAsync("/api/account/login", new { email, password = ApiFactory.Password });
-        Assert.Equal(HttpStatusCode.TooManyRequests, right.StatusCode);
+        var me = await client.GetFromJsonAsync<JsonElement>("/api/account/me");
+        Assert.True(me.GetProperty("isAdmin").GetBoolean());
+        Assert.False(me.GetProperty("isDesktopApp").GetBoolean());
+        foreach (var gone in new[] { "/api/account/login", "/api/account/register", "/api/account/delete" })
+            Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync(gone, new { email = "a@b.c", password = "x" })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/account/export")).StatusCode);
+        // The link opener belongs to the installed app's window only.
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync("/api/shell/open", new { url = "https://example.org" })).StatusCode);
     }
 
     [Fact]
     public async Task Plan_adjustments_keep_the_profile_owner()
     {
         // Regression: adjustments once saved a copy of the profile without its owner, locking the owner out.
-        var client = await api.SignedInAsync();
+        var client = api.CreateClient();
         var id = await ApiFactory.ProfileWithDataAsync(client);
         (await client.PostAsJsonAsync($"/api/profiles/{id}/plan/adjustments", new { type = "ChangeDaysPerWeek", daysPerWeek = 4 })).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync($"/api/profiles/{id}")).StatusCode);
     }
 }
 
-/// <summary>Export and permanent deletion (ADR-014), checked behind the API in every collection.</summary>
+/// <summary>ADR-022: personal data, the developer's test profiles included, never goes into MongoDB.</summary>
 [Collection("api"), Trait("Category", "Database")]
 public sealed class PersonalDataTests(ApiFactory api)
 {
     [Fact]
-    public async Task Export_contains_every_kind_of_data_and_no_secrets()
+    public async Task Profiles_and_their_data_and_rules_go_to_the_data_file_not_MongoDB()
     {
-        var client = await api.SignedInAsync();
-        await ApiFactory.ProfileWithDataAsync(client);
-        var json = await client.GetStringAsync("/api/account/export");
-        var profile = JsonDocument.Parse(json).RootElement.GetProperty("profiles")[0];
+        var client = api.CreateClient();
+        var id = await ApiFactory.ProfileWithDataAsync(client);
 
-        foreach (var part in new[] { "plans", "workouts", "bodyweight", "adjustments", "sourceRules" })
-            Assert.True(profile.GetProperty(part).GetArrayLength() > 0, $"Export has no {part}.");
-        Assert.DoesNotContain("passwordHash", json, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("securityStamp", json, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(await api.DocumentsReferencingAsync(id));
+        Assert.Empty(await api.DocumentsReferencingAsync("local"));
+        Assert.Contains(id, api.DataFileText());
+        // The person's own blacklist rule is in the backup, and still applies to their advice.
+        var backup = JsonDocument.Parse(await client.GetStringAsync("/api/account/backup")).RootElement;
+        Assert.Contains(backup.GetProperty("sourceRules").EnumerateArray(), r => r.GetProperty("value").GetString() == "pmid-19204579");
+        var rules = await client.GetFromJsonAsync<JsonElement>($"/api/profiles/{id}/evidence/rules");
+        Assert.Contains("pmid-19204579", rules.GetRawText());
     }
 
     [Fact]
-    public async Task Deleting_a_profile_leaves_nothing_behind_in_any_collection()
+    public async Task Deleting_a_profile_leaves_nothing_behind()
     {
-        var client = await api.SignedInAsync();
+        var client = api.CreateClient();
         var id = await ApiFactory.ProfileWithDataAsync(client);
-        Assert.NotEmpty(await api.DocumentsReferencingAsync(id));
-
         Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"/api/profiles/{id}")).StatusCode);
-
+        Assert.DoesNotContain(id, api.DataFileText());
         Assert.Empty(await api.DocumentsReferencingAsync(id));
-    }
-
-    [Fact]
-    public async Task Deleting_the_account_needs_the_password_and_removes_everything()
-    {
-        var email = $"gone-{Guid.NewGuid():N}@example.test";
-        var client = await api.SignedInAsync(email);
-        var id = await ApiFactory.ProfileWithDataAsync(client);
-        var accountId = (await client.GetFromJsonAsync<JsonElement>("/api/account/me")).GetProperty("id").GetString()!;
-
-        Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/account/delete", new { password = "not the password" })).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync("/api/account/delete", new { password = ApiFactory.Password })).StatusCode);
-
-        Assert.Empty(await api.DocumentsReferencingAsync(id));
-        Assert.Empty(await api.DocumentsReferencingAsync(accountId));
-        var login = await api.CreateClient().PostAsJsonAsync("/api/account/login", new { email, password = ApiFactory.Password });
-        Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode);
     }
 }
 
@@ -137,7 +116,7 @@ public sealed class EvidenceStorageTests(ApiFactory api)
     [Fact]
     public async Task A_retracted_source_withholds_the_claims_that_cite_it()
     {
-        var client = await api.SignedInAsync();
+        var client = api.CreateClient();
         var id = await ApiFactory.ProfileWithDataAsync(client);
         var sources = api.Services.GetRequiredService<MongoContext>().Sources;
         // The rest claim cites only ACSM. Mark ACSM retracted, as the verification job would.
@@ -189,7 +168,7 @@ public sealed class ApprovalRecordTests(ApiFactory api)
     [Fact]
     public async Task Seed_claims_start_with_version_one()
     {
-        var admin = await api.SignedInAsync(ApiFactory.AdminEmail);
+        var admin = api.CreateClient();
         var revisions = await admin.GetFromJsonAsync<JsonElement[]>($"/api/admin/claims/{ClaimKeys.TrainingRest}/revisions");
         var first = Assert.Single(revisions!);
         Assert.Equal(1, first.GetProperty("version").GetInt32());
@@ -199,7 +178,7 @@ public sealed class ApprovalRecordTests(ApiFactory api)
     [Fact]
     public async Task Every_save_and_re_review_is_kept_with_who_and_when()
     {
-        var admin = await api.SignedInAsync(ApiFactory.AdminEmail);
+        var admin = api.CreateClient();
         var id = $"test.claim-{Guid.NewGuid():N}"[..30];
 
         (await admin.PutAsJsonAsync($"/api/admin/claims/{id}", Input("First wording of the test claim.", "Draft"))).EnsureSuccessStatusCode();
@@ -211,7 +190,7 @@ public sealed class ApprovalRecordTests(ApiFactory api)
         var revisions = await admin.GetFromJsonAsync<JsonElement[]>($"/api/admin/claims/{id}/revisions") ?? throw new Xunit.Sdk.XunitException("No revisions returned.");
         Assert.Equal([3, 2, 1], revisions.Select(r => r.GetProperty("version").GetInt32()));
         Assert.Equal([ClaimChange.ReReviewed, ClaimChange.Edited, ClaimChange.Created], revisions.Select(r => r.GetProperty("change").GetString()));
-        Assert.All(revisions, r => Assert.Equal(ApiFactory.AdminEmail, r.GetProperty("changedBy").GetString()));
+        Assert.All(revisions, r => Assert.Equal("developer", r.GetProperty("changedBy").GetString()));
         // Old versions keep exactly what they said.
         Assert.Equal("First wording of the test claim.", revisions[2].GetProperty("snapshot").GetProperty("statement").GetString());
         Assert.Equal("Re-read the source; unchanged.", revisions[0].GetProperty("note").GetString());
@@ -220,13 +199,6 @@ public sealed class ApprovalRecordTests(ApiFactory api)
         var mine = claims!.Single(c => c.GetProperty("claim").GetProperty("id").GetString() == id);
         Assert.Equal("Current", mine.GetProperty("review").GetProperty("state").GetString());
         Assert.Equal(3, mine.GetProperty("claim").GetProperty("version").GetInt32());
-    }
-
-    [Fact]
-    public async Task Users_cannot_see_the_approval_record()
-    {
-        var user = await api.SignedInAsync();
-        Assert.Equal(HttpStatusCode.Forbidden, (await user.GetAsync($"/api/admin/claims/{ClaimKeys.TrainingRest}/revisions")).StatusCode);
     }
 }
 
