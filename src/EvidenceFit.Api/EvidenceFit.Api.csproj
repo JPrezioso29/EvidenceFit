@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Visual Studio "React and ASP.NET Core" pattern: F5 starts this API, and the SPA proxy starts Vite. -->
+    <SpaRoot>..\evidencefit.client</SpaRoot>
+    <!-- On Windows the proxy runs evidencefit.client\dev.cmd (it adds ".cmd" to the command name itself).
+         dev.cmd falls back to Visual Studio's bundled Node.js when Node.js is not on PATH.
+         The command must contain a space: the proxy splits name and arguments at the first space and
+         fails on a bare name. dev.cmd forwards the arguments to Vite. -->
+    <SpaProxyLaunchCommand Condition="'$(OS)' == 'Windows_NT'">dev --strictPort</SpaProxyLaunchCommand>
+    <SpaProxyLaunchCommand Condition="'$(OS)' != 'Windows_NT'">npm run dev</SpaProxyLaunchCommand>
+    <SpaProxyServerUrl>http://localhost:5173</SpaProxyServerUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+    <PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="10.0.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Open-source licence texts, shipped with every build and shown on the licences screen (licenses/README.md). -->
+    <None Include="..\..\licenses\**" LinkBase="licenses" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EvidenceFit.Core\EvidenceFit.Core.csproj" />
+    <ProjectReference Include="..\EvidenceFit.Infrastructure\EvidenceFit.Infrastructure.csproj" />
+    <!-- Builds the React app and copies it into wwwroot on publish. Not a code dependency. -->
+    <ProjectReference Include="..\evidencefit.client\evidencefit.client.esproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+
+</Project>

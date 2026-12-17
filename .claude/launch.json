@@ -1,0 +1,41 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "src/EvidenceFit.Api",
+        "--launch-profile",
+        "api-only",
+        "--no-build"
+      ],
+      "port": 5080
+    },
+    {
+      "name": "client",
+      "runtimeExecutable": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Microsoft\\VisualStudio\\NodeJs\\node.exe",
+      "runtimeArgs": [
+        "src/evidencefit.client/node_modules/vite/bin/vite.js",
+        "src/evidencefit.client"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "client-alt",
+      "runtimeExecutable": "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\MSBuild\\Microsoft\\VisualStudio\\NodeJs\\node.exe",
+      "runtimeArgs": [
+        "src/evidencefit.client/node_modules/vite/bin/vite.js",
+        "src/evidencefit.client",
+        "--port",
+        "5174"
+      ],
+      "env": {
+        "EVIDENCEFIT_API": "http://localhost:5090"
+      },
+      "port": 5174
+    }
+  ]
+}

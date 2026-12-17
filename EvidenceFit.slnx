@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EvidenceFit.Api/EvidenceFit.Api.csproj" />
+    <Project Path="src/EvidenceFit.Core/EvidenceFit.Core.csproj" />
+    <Project Path="src/EvidenceFit.Desktop/EvidenceFit.Desktop.csproj" />
+    <Project Path="src/EvidenceFit.Infrastructure/EvidenceFit.Infrastructure.csproj" />
+    <Project Path="src/evidencefit.client/evidencefit.client.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EvidenceFit.Api.Tests/EvidenceFit.Api.Tests.csproj" />
+    <Project Path="tests/EvidenceFit.Core.Tests/EvidenceFit.Core.Tests.csproj" />
+  </Folder>
+</Solution>
+

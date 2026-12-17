@@ -1,0 +1,135 @@
+# Automated build and test on every push and pull request (docs/DECISIONS.md, ADR-015).
+#
+# Cost: GitHub Actions is free for public repositories. Private repositories on a free plan get a monthly
+# allowance of free minutes; with the default spending limit of $0, GitHub stops the runs rather than charging
+# when it is used up. This workflow uses nothing that costs money: MongoDB runs as a free container.
+#
+# Security: read-only token, no secrets used, and pull requests from forks get no write access. For extra
+# supply-chain safety, pin each action below to a full commit SHA instead of a version tag.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mongo:
+        image: mongo:8
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 })'"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      EVIDENCEFIT_TEST_MONGO: mongodb://localhost:27017/?serverSelectionTimeoutMS=5000
+      DOTNET_NOLOGO: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/evidencefit.client/package-lock.json
+
+      - name: Install client packages
+        working-directory: src/evidencefit.client
+        run: npm ci
+
+      - name: Client type check and unit tests
+        working-directory: src/evidencefit.client
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Build (API, client, tests)
+        run: dotnet build EvidenceFit.slnx --configuration Release -warnaserror
+
+      - name: Unit tests and database tests
+        run: dotnet test EvidenceFit.slnx --configuration Release --no-build
+
+      - name: Known-vulnerable packages
+        run: |
+          # Per project: the solution-wide command does not understand the client's .esproj.
+          for p in src/*/*.csproj tests/*/*.csproj; do
+            dotnet list "$p" package --vulnerable --include-transitive 2>&1 | tee -a vulnerable.txt
+          done
+          ! grep -q -i "has the following vulnerable packages" vulnerable.txt
+          cd src/evidencefit.client && npm audit --audit-level=high
+
+  # Builds the desktop app for each system and runs the real program there (docs/DECISIONS.md, ADR-021).
+  # This is how the Linux and macOS builds get tested without owning a Mac or a Linux PC.
+  # Cost note: on private repositories, macOS minutes count ten times against the free monthly allowance (Linux
+  # once, Windows twice); with GitHub's default $0 spending limit, runs stop rather than charge. Public: free.
+  desktop:
+    needs: build-and-test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64 }
+          - { os: ubuntu-24.04, rid: linux-x64 }
+          - { os: macos-15, rid: osx-arm64 }
+          - { os: macos-15-intel, rid: osx-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      DOTNET_NOLOGO: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/evidencefit.client/package-lock.json
+
+      - name: Build the screens
+        working-directory: src/evidencefit.client
+        run: |
+          npm ci
+          npm run build
+
+      - name: Linux system libraries (WebKitGTK) and a virtual screen
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-0 libgtk-3-0 libnotify4 xvfb
+
+      - name: Publish and package
+        shell: pwsh
+        run: |
+          dotnet publish src/EvidenceFit.Desktop/EvidenceFit.Desktop.csproj -c Release -r ${{ matrix.rid }} --self-contained -o artifacts/desktop/${{ matrix.rid }}
+          dotnet run scripts/package-desktop.cs -- ${{ matrix.rid }} artifacts/desktop/${{ matrix.rid }} artifacts/desktop ci
+
+      - name: Start the app and check it
+        shell: pwsh
+        run: ./scripts/smoke-test-desktop.ps1 -Package (Get-ChildItem artifacts/desktop -File | Select-Object -First 1).FullName
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EvidenceFit-${{ matrix.rid }}
+          path: artifacts/desktop/EvidenceFit-*
+          retention-days: 14

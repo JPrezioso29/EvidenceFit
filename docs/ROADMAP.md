@@ -1,0 +1,52 @@
+# Roadmap: next project
+
+Written 2026-12-16 so the next session can start without the earlier conversation.
+
+## Decided
+
+- **No human ever reviews research** (ADR-019). The app relies on its automatic checks and says so to users.
+- **Personal data moves onto the user's device, with no user accounts.** The owner's long-term intention is an **installed phone and desktop app**, which can write real files and so keep workout history safe, unlike a web page, whose storage the browser can erase.
+- The project rules still apply: C#, MongoDB and TypeScript; no purchases, subscriptions or any other cost.
+
+## Next project: installed app with on-device data
+
+Done looks like this:
+
+1. The app installs on phones and desktop computers.
+2. All personal data (profiles, plans, workouts, bodyweight, notes, personal source rules) is stored on the device, with backup to a file and restore from one. Users have no accounts.
+3. The shared evidence (sources, claims, PubMed checks) stays on the server, where the developer page keeps its sign-in.
+4. Every guarantee in docs/EVIDENCE-POLICY.md still holds: citations on all advice, "no answer" without a trusted source, retraction withholding, and the AI-authorship disclosure.
+5. Tests cover the new storage and backup paths, and the docs are updated.
+
+### Leaning (2026-12-16)
+
+- **Wrapper:** .NET MAUI for phones, showing the existing React screens in a HybridWebView, with the C# advice logic running on the device (offline, no paid hosting).
+- **MongoDB's narrower role is accepted by the owner:** it stays on the developer side as the evidence store that the app's evidence is published from. Personal data goes in an on-device database.
+- **Linux matters to the owner.** MAUI has no Linux support, so structure the work as one shared .NET library (advice logic, storage, backup) plus the React screens, with thin hosts around them: MAUI for phones, and a small cross-platform desktop host (for example Photino.NET, or Electron running the .NET library) for Linux, possibly for all desktops. **Decided: Photino.NET** for the desktop host (the owner notes it was last updated in March 2026, so it is still maintained). It hosts **all desktops (Windows, macOS and Linux)**, so MAUI handles phones only. Electron remains the fallback.
+- **Licence: Apache 2.0** (free; confirmed by the owner). Every desktop build must:
+  1. ship a copy of the Apache License 2.0 text;
+  2. keep all copyright, patent, trademark and attribution notices from Photino's source;
+  3. carry a prominent notice on any Photino file we modify, saying it was changed;
+  4. include the attribution content of Photino's NOTICE file, if it has one.
+  Build this into the packaging step (for example a `licenses/` folder in every installer and an "Open-source licences" screen in the app), and check it again for every other bundled library.
+
+### Questions to settle first
+
+- ~~Which wrapper~~ and ~~offline use~~: settled above (Photino for desktops, MAUI for phones, C# advice logic on the device, so advice works offline). This replaces done-criterion 3: the server is only needed by the developer, not by users.
+- ~~How evidence reaches installed apps~~: built into each release (owner, 2026-12-17). A free static host for updates between releases remains possible later.
+- ~~Build order~~: Windows desktop first (owner, 2026-12-17).
+- **Cost check.** Building and installing for free is possible on Windows, macOS, Linux and Android (sideloading). Store distribution costs money: the Apple Developer Program has a yearly fee (needed for the App Store and for long-lived iPhone installs), and Google Play charges a one-time fee. Under the no-cost rule these need the owner's explicit decision and the owner's own purchase; Claude never makes it.
+- **Migration.** Existing server data is test data only, apart from the ownerless "Valerie" profile, which may be the owner's: ask whether to export it into the new app.
+
+## Progress
+
+- **2026-12-17: Windows desktop app built** (ADR-020): Photino window, on-device data file with daily backups, backup and restore (also of website exports), no accounts, evidence built into each release, on-device PubMed checks, open-source licences screen. Done-criteria 2, 4 and 5 are met for Windows; criterion 1 is met for Windows only.
+- **2026-12-17: macOS and Linux builds** (ADR-021): built and packaged on Windows for Linux, Apple Silicon and Intel Macs, with a CI job that runs each on GitHub's machines. **Not yet run on a real Mac or Linux system**: that happens the first time CI runs, which needs a GitHub repository.
+- **Next:** Android (MAUI), then iPhone (needs a Mac and Apple's yearly fee: the owner's decision).
+- **Owner decisions waiting:** a GitHub repository (public runs CI free; needed to test the Mac and Linux builds); Apple notarization (paid; without it macOS needs "Open Anyway" once); a licence for EvidenceFit itself; whether to sign the Windows app (costs money; without it SmartScreen warns on first run); whether to move the "Valerie" profile into the app (Download my data on the website, then Restore in the app).
+
+## Open items carried over
+
+- No password reset exists (it goes away with accounts, except on the developer sign-in).
+- The ownerless profiles E2E Tester and UI Tester are kept at the owner's request.
+- No git repository exists yet, so the CI workflow in `.github/workflows/ci.yml` does not run anywhere.

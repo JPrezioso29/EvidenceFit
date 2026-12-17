@@ -1,0 +1,26 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Warning",
+      "EvidenceFit": "Information"
+    }
+  },
+  "Local": {
+    "DataDirectory": "",
+    "EvidenceFile": "",
+    "KeepDailyBackups": 14
+  },
+  "PubMed": {
+    "Tool": "EvidenceFit",
+    "Email": "",
+    "ApiKey": ""
+  },
+  "Evidence": {
+    "VerifyOnStartup": true,
+    "ReverifyEveryHours": 24,
+    "Review": {
+      "ReviewEveryMonths": 0,
+      "GraceMonths": 6
+    }
+  }
+}

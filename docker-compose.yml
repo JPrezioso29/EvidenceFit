@@ -1,0 +1,13 @@
+# Local MongoDB for development (free, open-source image). Start: docker compose up -d   Stop: docker compose down
+services:
+  mongo:
+    image: mongo:8
+    container_name: evidencefit-mongo
+    ports:
+      - "127.0.0.1:27017:27017"   # bound to localhost only
+    volumes:
+      - evidencefit-mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  evidencefit-mongo-data:

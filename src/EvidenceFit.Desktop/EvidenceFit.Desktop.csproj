@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    The installed desktop app (ADR-020). One small program: it starts the shared API in local mode on
+    127.0.0.1, then opens a Photino window (the system's own web view: WebView2 on Windows, WebKit on macOS
+    and Linux) showing the React app. No browser, no server, no account.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>EvidenceFit</AssemblyName>
+    <RootNamespace>EvidenceFit.Desktop</RootNamespace>
+    <ApplicationIcon>Assets\evidencefit.ico</ApplicationIcon>
+    <Product>EvidenceFit</Product>
+    <Version>0.1.0</Version>
+    <!-- The React app is copied in by the target below, not by the static web assets system. -->
+    <GenerateStaticWebAssetsManifest>false</GenerateStaticWebAssetsManifest>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Photino.NET" Version="4.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EvidenceFit.Api\EvidenceFit.Api.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The app's settings. Named differently from the website's appsettings.json, which the API project
+         reference also copies here and Program.cs ignores. -->
+    <None Include="evidencefit.desktop.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The licences folder (licenses\README.md) arrives through the API project reference. -->
+    <!-- The evidence bundle, exported from the developer's server before a release (scripts\export-evidence.ps1).
+         Optional: without it the app uses the seed evidence compiled into it. -->
+    <None Include="evidence.json" Condition="Exists('evidence.json')" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Copies the built React app (src/evidencefit.client/dist) next to the program as wwwroot.
+       Build the client first (npm run build); the target warns if it has not been built. -->
+  <Target Name="CopyClient" AfterTargets="Build">
+    <ItemGroup>
+      <ClientFiles Include="..\evidencefit.client\dist\**\*" />
+    </ItemGroup>
+    <!-- Not in CI (GitHub sets CI=true), which checks the code but does not package the app. -->
+    <Warning Condition="'@(ClientFiles)' == '' and '$(CI)' != 'true'" Text="The React app is not built. Run 'npm run build' in src/evidencefit.client, then build again." />
+    <Copy SourceFiles="@(ClientFiles)" DestinationFiles="@(ClientFiles->'$(OutDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- Leave the website's settings out of the published app, so nobody mistakes them for the app's. -->
+  <Target Name="DropWebsiteSettings" AfterTargets="Publish">
+    <Delete Files="$(PublishDir)appsettings.json;$(PublishDir)appsettings.Development.json" />
+  </Target>
+  <Target Name="PublishClient" AfterTargets="Publish">
+    <ItemGroup>
+      <ClientPublishFiles Include="..\evidencefit.client\dist\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ClientPublishFiles)" DestinationFiles="@(ClientPublishFiles->'$(PublishDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+
+</Project>

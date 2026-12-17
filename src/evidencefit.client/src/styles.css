@@ -1,0 +1,142 @@
+/* One stylesheet, organized as: tokens, layout, components. Colors are defined once as variables. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --text: #1d2330;
+  --muted: #5d6575;
+  --border: #dde1e8;
+  --accent: #1f5fbf;
+  --accent-text: #ffffff;
+  --ok: #1b7f4b;
+  --ok-bg: #e7f5ed;
+  --warn: #8a5a00;
+  --warn-bg: #fff4dc;
+  --bad: #a3262a;
+  --bad-bg: #fde9ea;
+  --radius: 8px;
+  --gap: 16px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.45;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.6rem; margin: 0 0 var(--gap); }
+h2 { font-size: 1.2rem; margin: 0 0 8px; }
+h2.inline { display: inline; }
+h3 { font-size: 1rem; margin: var(--gap) 0 8px; }
+a { color: var(--accent); }
+code { background: var(--bg); padding: 1px 4px; border-radius: 4px; }
+
+/* ---------- Layout ---------- */
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; gap: var(--gap); flex-wrap: wrap; padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { font-weight: 700; font-size: 1.15rem; }
+.topbar nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.topbar nav a { padding: 6px 10px; border-radius: var(--radius); text-decoration: none; color: var(--text); }
+.topbar nav a.active { background: var(--accent); color: var(--accent-text); }
+.topbar .admin-link { color: var(--muted); }
+.who { margin-left: auto; color: var(--muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.who button { padding: 4px 10px; }
+/* Sign-in page: one narrow column with stacked fields. */
+.sign-in { max-width: 420px; margin: 40px auto 0; }
+.sign-in form { display: flex; flex-direction: column; gap: 12px; }
+main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px; }
+.footer { padding: 16px 24px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--surface); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--gap); margin-bottom: var(--gap); }
+.row { display: flex; align-items: end; gap: 12px; }
+.row.wrap { flex-wrap: wrap; margin-top: 12px; }
+.row.spread { justify-content: space-between; align-items: center; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px var(--gap); }
+.span-2 { grid-column: span 2; }
+@media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } .span-2 { grid-column: auto; } }
+
+/* ---------- Form controls ---------- */
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font-weight: 500; }
+label.check { flex-direction: row; align-items: center; font-weight: 400; display: inline-flex; margin-right: 12px; }
+label.inline { flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }
+label.inline input { width: 5.5em; }
+/* A field whose label sits beside its own control (height: label + unit picker on one line, then the inputs). */
+.height-field { display: flex; flex-direction: column; gap: 4px; }
+.height-field .row.spread select { padding: 2px 6px; }
+.field-label { font-size: 0.9rem; font-weight: 500; }
+input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
+textarea { min-height: 80px; }
+fieldset { border: 1px solid var(--border); border-radius: var(--radius); }
+button { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+table.sets input, table.sets select { width: 100%; }
+td.actions { white-space: nowrap; }
+td.actions button { margin: 0 4px 4px 0; }
+
+/* ---------- Evidence components ---------- */
+.muted { color: var(--muted); font-size: 0.9rem; }
+.recommendation { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; margin: 10px 0; }
+.rec-summary { margin: 4px 0; }
+.caveat { background: var(--warn-bg); color: var(--warn); padding: 6px 10px; border-radius: 6px; font-size: 0.9rem; }
+.no-answer { border-left: 3px solid var(--warn); background: var(--warn-bg); padding: 8px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; }
+.citations { margin-top: 6px; font-size: 0.88rem; }
+.citations summary { cursor: pointer; color: var(--accent); }
+.citations ol { margin: 6px 0; padding-left: 20px; }
+.citation { margin-bottom: 4px; }
+.excluded { color: var(--muted); margin-top: 6px; }
+.excluded ul { margin: 4px 0; padding-left: 20px; }
+.target { font-weight: 600; }
+.claim { border-top: 1px solid var(--border); padding: 10px 0; }
+.claim.unsupported { opacity: 0.75; }
+
+.badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--bg); margin-left: 6px; }
+.badge.trusted, .badge.applied, .badge.whitelist { background: var(--ok-bg); color: var(--ok); }
+.badge.untrusted, .badge.rejected, .badge.blacklist { background: var(--bad-bg); color: var(--bad); }
+.badge.recorded, .badge.review { background: var(--warn-bg); color: var(--warn); }
+
+.warning { background: var(--warn-bg); color: var(--warn); padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+.error { background: var(--bad-bg); color: var(--bad); padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+.ok { color: var(--ok); }
+
+/* ---------- Charts (ProgressPage) ----------
+   One series per chart, so one categorical slot (validated slot 1 blue from the data-viz reference palette).
+   Text uses the app's text colors, never the series color. Grid and axes stay recessive. */
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--border); stroke-width: 1; }
+.chart .axis { fill: var(--muted); font-size: 12px; }
+.chart .axis.label { fill: var(--text); font-size: 13px; }
+.chart .series-line { fill: none; stroke: #257de0; stroke-width: 2; stroke-linejoin: round; }
+.chart .series-dot { fill: #257de0; stroke: var(--surface); stroke-width: 2; }
+.chart .series-bar { fill: #257de0; }
+.chart .target-mark { stroke: var(--text); stroke-width: 2; }
+.chart .crosshair { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .hit { fill: transparent; outline: none; }
+.chart .hit:focus-visible { fill: rgba(37, 125, 224, 0.08); }
+.tooltip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 10px; font-size: 0.85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); pointer-events: none; white-space: nowrap; }
+/* Stall notice on the Workout page. */
+.stall { border-top: 1px solid var(--border); margin-top: 10px; }
+.stall h3 { margin-top: 10px; }
+.stall ul { margin: 4px 0; padding-left: 20px; }
+
+/* ---------- Account page ---------- */
+a.button { display: inline-block; font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-text); text-decoration: none; }
+button.danger { border-color: var(--bad); color: var(--bad); }
+button.danger:hover { background: var(--bad-bg); }
+.danger-zone { border-color: var(--bad); }
+ul.plain { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 8px; }
+ul.plain li { align-items: center; justify-content: space-between; }
+.who a { text-decoration: none; }
+
+/* ---------- Claim review record (Developer page) ---------- */
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+.review-panel { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.review-panel .grow { flex: 1; min-width: 280px; }
+.review-panel ul { margin: 4px 0 12px; }

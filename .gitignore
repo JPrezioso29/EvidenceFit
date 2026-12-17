@@ -1,0 +1,13 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+# Node
+node_modules/
+dist/
+# Local secrets
+appsettings.*.local.json
+# Desktop app builds (scripts/publish-desktop.ps1)
+artifacts/
+*.tsbuildinfo
