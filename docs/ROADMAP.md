@@ -36,7 +36,7 @@ Done looks like this:
 - ~~How evidence reaches installed apps~~: built into each release (owner, 2026-12-17). A free static host for updates between releases remains possible later.
 - ~~Build order~~: Windows desktop first (owner, 2026-12-17).
 - **Cost check.** Building and installing for free is possible on Windows, macOS, Linux and Android (sideloading). Store distribution costs money: the Apple Developer Program has a yearly fee (needed for the App Store and for long-lived iPhone installs), and Google Play charges a one-time fee. Under the no-cost rule these need the owner's explicit decision and the owner's own purchase; Claude never makes it.
-- **Migration.** Existing server data is test data only, apart from the ownerless "Valerie" profile, which may be the owner's: ask whether to export it into the new app.
+- ~~**Migration.**~~ Done 2026-12-17: the "Valerie" profile (a profile only, no plans or workouts) was copied into the installed app's data file on the owner's PC through the app's own restore code. The MongoDB original is untouched.
 
 ## Progress
 
@@ -44,7 +44,7 @@ Done looks like this:
 - **2026-12-17: macOS and Linux builds** (ADR-021): built and packaged on Windows for Linux, Apple Silicon and Intel Macs, with a CI job that runs each on GitHub's machines. All four packages start and pass the smoke test on GitHub's machines (private repository JPrezioso29/EvidenceFit, first run 2026-12-17). Not yet clicked through by a person on a Mac or Linux screen.
 - **2026-12-17: website sign-in removed** (ADR-022): no accounts anywhere. The API project is now the developer's workbench on this PC; its test profiles live in a data file like the app's, and MongoDB holds only the evidence. Old personal-data collections are left untouched.
 - **Next:** Android (MAUI), then iPhone (needs a Mac and Apple's yearly fee: the owner's decision).
-- **Owner decisions waiting:** Apple notarization (paid; without it macOS needs "Open Anyway" once); a licence for EvidenceFit itself; whether to sign the Windows app (costs money; without it SmartScreen warns on first run); whether to move the "Valerie" profile into the app (it is still in MongoDB, untouched; moving it now needs a small one-off export script, since website sign-in is gone) or delete the old personal-data collections.
+- **Owner decisions waiting:** Apple notarization (paid; without it macOS needs "Open Anyway" once); a licence for EvidenceFit itself; whether to sign the Windows app (costs money; without it SmartScreen warns on first run); whether to delete the old personal-data collections in MongoDB (`users`, `profiles`, `plans`, `workouts`, `bodyweight`, `adjustments`; no longer read by anything).
 
 ## Open items carried over
 
