@@ -16,6 +16,8 @@ public sealed class ApiExceptionHandler(IProblemDetailsService problems, ILogger
         var (status, title, detail) = ex switch
         {
             UserFacingException u => (u.StatusCode, "Request could not be completed", u.Message),
+            // Shown on every screen until the newer app is installed; nothing was changed (ADR-026).
+            EvidenceFit.Infrastructure.Stores.Local.NewerDataFileException n => (StatusCodes.Status409Conflict, "Data file from a newer version", n.Message),
             KeyNotFoundException k => (StatusCodes.Status404NotFound, "Not found", k.Message),
             ArgumentException a => (StatusCodes.Status400BadRequest, "Invalid request", a.Message),
             _ => (StatusCodes.Status500InternalServerError, "Unexpected error", "Something went wrong. The error has been logged."),

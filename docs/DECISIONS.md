@@ -280,3 +280,35 @@ A GitHub Actions workflow builds and tests everything with MongoDB as a free ser
 - localStorage keeps only a copy of the theme, to paint the first frame in the right colours before the settings arrive.
 
 **Consequences.** Nothing a person enters needs a manual backup to survive a restart; the daily automatic copies (ADR-020) still protect against a damaged file, and the manual backup remains for moving to another computer. Deleting a profile also removes its draft and, if it was the active profile, forgets it.
+
+## ADR-026: Releases are published by GitHub from a version tag, after an evidence gate and an upgrade test
+
+**Status.** Accepted, 2026-12-18 (owner's request: add a release workflow).
+
+**Context.** CI already built and started all four desktop packages on every push, but kept them for 14 days
+only, with "ci" in their names. Nothing turned a version into permanent downloads, nothing checked the evidence a
+release ships, and nothing proved that a new release opens the data file an old one wrote. With no human review
+of the research (ADR-019), the checks are the only thing between the evidence and a release.
+
+**Decision.**
+- `release.yml` runs on a tag `v1.2.3` (or `v1.2.3-label`, published as a pre-release). In order: the tag must equal
+  `<Version>` in EvidenceFit.Desktop.csproj (`scripts/release-version.sh`); CHANGELOG.md must have notes for it
+  (`scripts/release-notes.sh`), which become the release notes; the evidence gate (`scripts/check-evidence.cs`)
+  must pass; then ci.yml runs in full as a called workflow, with the version in the package names. Only then
+  does a separate job, the only one allowed to write, publish a GitHub Release with the packages and
+  `SHA256SUMS.txt`.
+- The evidence gate fails when any claim the app uses would be withheld at run time (no trusted citation, a
+  retracted or flagged paper) or cites a source missing from the bundle. Withholding is safe for users (no answer
+  rather than a wrong one), but a release should not ship that way unnoticed.
+- `tests/EvidenceFit.Api.Tests/DataFiles/` keeps a data file as each release wrote it; the app is started on
+  each and must show everything in it and save changes in the current format.
+- The data file refuses to open a file with a newer format (a newer app's file), leaves it unchanged, and every
+  screen says to install the newer version (HTTP 409). An older file is copied to `backups/` before it is
+  upgraded. Saving always writes the current format number.
+- Downloads stay on GitHub Releases (free). Code signing stays out of scope (owner's decision); the notes explain
+  the first-run warning.
+
+**Consequences.** A release is one tag away and cannot skip a check. Releases of the private repository are
+visible only to people with access to it; sharing the app publicly needs a public repository. Release runs use
+the free Actions minutes like CI. Android is not covered yet (ADR-024).
+

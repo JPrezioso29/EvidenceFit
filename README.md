@@ -42,6 +42,8 @@ logic as the developer's workbench, with the evidence built in (docs/DECISIONS.m
   platform on this PC into `artifacts\desktop`: a zip for Windows and tar.gz files for Linux and for Apple Silicon
   and Intel Macs, each with .NET included. Add `-SkipExport` to use the evidence compiled into the app, or
   `-Runtime win-x64` for one platform. The Mac and Linux packages carry a README with first-run steps.
+- **Publish a release:** push a version tag (`v0.2.0`). GitHub checks the version, the changelog, the evidence
+  and every test, builds all four packages and publishes them with checksums. Steps: docs/RELEASING.md.
 - **Testing on Mac and Linux:** the CI job `desktop` runs each package on GitHub's machines
   (`scripts/smoke-test-desktop.ps1`, ADR-021). The same script checks a package here:
   `.\scripts\smoke-test-desktop.ps1 -Package <file>`.
@@ -104,7 +106,8 @@ src/evidencefit.client/          React + TypeScript UI (Visual Studio .esproj)
 tests/EvidenceFit.Core.Tests/    xUnit tests (including on-device storage and the licence inventory)
 tests/EvidenceFit.Api.Tests/     API tests against MongoDB, and local-mode tests (no database)
 licenses/                        Open-source licence texts shipped with every build (see its README)
-scripts/                         export-evidence.ps1, publish-desktop.ps1, package-desktop.cs, smoke-test-desktop.ps1
+scripts/                         export-evidence.ps1, publish-desktop.ps1, package-desktop.cs, smoke-test-desktop.ps1,
+                                 check-evidence.cs, release-version.sh, release-notes.sh (release checks)
 docs/                            Developer documentation
 ```
 

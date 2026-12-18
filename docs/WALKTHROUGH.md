@@ -88,6 +88,7 @@ Exercise: run `dotnet test` and read `ProgressionEngineTests`. Each test name is
 
 ## Common tasks
 
+- **Publish a release:** follow docs/RELEASING.md (set the version, add CHANGELOG.md notes, push a `v` tag).
 - **Change a number the app uses:** edit the claim on the Developer page (not the code). Explain any non-source number in Parameter notes.
 - **Add a new kind of advice:** see "Adding evidence" in EVIDENCE-POLICY.md.
 - **Add an exercise:** add it to `SeedExercises` (inserted on next start), or insert it into the `exercises` collection.

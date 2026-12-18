@@ -1,0 +1,2 @@
+# Shell scripts run on Linux (the release workflow) and in Git Bash: always LF, or bash fails on the CR.
+*.sh text eol=lf

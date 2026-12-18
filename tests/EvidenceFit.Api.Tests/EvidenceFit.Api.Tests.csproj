@@ -28,4 +28,8 @@
     <ProjectReference Include="..\..\src\EvidenceFit.Api\EvidenceFit.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Data files as each release wrote them; every later release must open them (DataFileUpgradeTests, ADR-026). -->
+    <None Include="DataFiles\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

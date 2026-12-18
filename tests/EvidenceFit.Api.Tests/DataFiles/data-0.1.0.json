@@ -1,0 +1,1654 @@
+{
+  "formatVersion": 1,
+  "savedAtUtc": "2026-12-18T21:19:31.7098564Z",
+  "profiles": [
+    {
+      "id": "30a1a3f7fa4e483a9ae9d005421f9e0e",
+      "ownerId": "local",
+      "displayName": "Sample Lifter",
+      "sex": "Female",
+      "birthYear": 1992,
+      "heightCm": 168,
+      "bodyweightKg": 64,
+      "experience": "Intermediate",
+      "goal": "BuildMuscle",
+      "daysPerWeek": 4,
+      "units": "Kg",
+      "availableEquipment": [
+        "Barbell",
+        "Dumbbell",
+        "Bench",
+        "Cable",
+        "Machine",
+        "Bodyweight"
+      ],
+      "excludedExerciseIds": [
+        "barbell-curl"
+      ],
+      "emphasizedMuscles": [],
+      "maintenanceCaloriesKcal": null,
+      "loadIncrementsKg": {
+        "Barbell": 2.5,
+        "Dumbbell": 2,
+        "Cable": 2.5,
+        "Machine": 5,
+        "Bodyweight": 2.5
+      },
+      "createdAtUtc": "2026-12-18T21:19:31.0581387Z"
+    }
+  ],
+  "plans": [
+    {
+      "id": "18e244d56ebd4c9f91d2ae0a95615291",
+      "userId": "30a1a3f7fa4e483a9ae9d005421f9e0e",
+      "version": 1,
+      "isActive": false,
+      "createdAtUtc": "2026-12-18T21:19:31.1740454Z",
+      "splitName": "Upper / lower",
+      "days": [
+        {
+          "index": 0,
+          "name": "Upper A",
+          "exercises": [
+            {
+              "exerciseId": "barbell-row",
+              "exerciseName": "Barbell row",
+              "primaryMuscle": "Back",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "barbell-bench-press",
+              "exerciseName": "Barbell bench press",
+              "primaryMuscle": "Chest",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-shoulder-press",
+              "exerciseName": "Dumbbell shoulder press",
+              "primaryMuscle": "Shoulders",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "close-grip-bench-press",
+              "exerciseName": "Close-grip bench press",
+              "primaryMuscle": "Triceps",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "straight-arm-pulldown",
+              "exerciseName": "Straight-arm pulldown",
+              "primaryMuscle": "Back",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-fly",
+              "exerciseName": "Cable fly",
+              "primaryMuscle": "Chest",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-lateral-raise",
+              "exerciseName": "Cable lateral raise",
+              "primaryMuscle": "Shoulders",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-pushdown",
+              "exerciseName": "Cable triceps pushdown",
+              "primaryMuscle": "Triceps",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "barbell-curl",
+              "exerciseName": "Barbell curl",
+              "primaryMuscle": "Biceps",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-curl",
+              "exerciseName": "Cable curl",
+              "primaryMuscle": "Biceps",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Lower A",
+          "exercises": [
+            {
+              "exerciseId": "back-squat",
+              "exerciseName": "Barbell back squat",
+              "primaryMuscle": "Quads",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-romanian-deadlift",
+              "exerciseName": "Dumbbell Romanian deadlift",
+              "primaryMuscle": "Hamstrings",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "barbell-hip-thrust",
+              "exerciseName": "Barbell hip thrust",
+              "primaryMuscle": "Glutes",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "leg-extension",
+              "exerciseName": "Leg extension",
+              "primaryMuscle": "Quads",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "lying-leg-curl",
+              "exerciseName": "Lying leg curl",
+              "primaryMuscle": "Hamstrings",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-kickback",
+              "exerciseName": "Cable glute kickback",
+              "primaryMuscle": "Glutes",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "bodyweight-calf-raise",
+              "exerciseName": "Bodyweight calf raise",
+              "primaryMuscle": "Calves",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-calf-raise",
+              "exerciseName": "Dumbbell calf raise",
+              "primaryMuscle": "Calves",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-crunch",
+              "exerciseName": "Cable crunch",
+              "primaryMuscle": "Abs",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "crunch",
+              "exerciseName": "Crunch",
+              "primaryMuscle": "Abs",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Upper B",
+          "exercises": [
+            {
+              "exerciseId": "lat-pulldown",
+              "exerciseName": "Lat pulldown",
+              "primaryMuscle": "Back",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-bench-press",
+              "exerciseName": "Dumbbell bench press",
+              "primaryMuscle": "Chest",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "machine-shoulder-press",
+              "exerciseName": "Machine shoulder press",
+              "primaryMuscle": "Shoulders",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "dip",
+              "exerciseName": "Dip",
+              "primaryMuscle": "Triceps",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "straight-arm-pulldown",
+              "exerciseName": "Straight-arm pulldown",
+              "primaryMuscle": "Back",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-fly",
+              "exerciseName": "Dumbbell fly",
+              "primaryMuscle": "Chest",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-lateral-raise",
+              "exerciseName": "Dumbbell lateral raise",
+              "primaryMuscle": "Shoulders",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "overhead-dumbbell-extension",
+              "exerciseName": "Overhead dumbbell triceps extension",
+              "primaryMuscle": "Triceps",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-curl",
+              "exerciseName": "Cable curl",
+              "primaryMuscle": "Biceps",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-curl",
+              "exerciseName": "Dumbbell curl",
+              "primaryMuscle": "Biceps",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "Lower B",
+          "exercises": [
+            {
+              "exerciseId": "bulgarian-split-squat",
+              "exerciseName": "Bulgarian split squat",
+              "primaryMuscle": "Quads",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "romanian-deadlift",
+              "exerciseName": "Romanian deadlift",
+              "primaryMuscle": "Hamstrings",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-hip-thrust",
+              "exerciseName": "Dumbbell hip thrust",
+              "primaryMuscle": "Glutes",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "leg-extension",
+              "exerciseName": "Leg extension",
+              "primaryMuscle": "Quads",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "seated-leg-curl",
+              "exerciseName": "Seated leg curl",
+              "primaryMuscle": "Hamstrings",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-kickback",
+              "exerciseName": "Cable glute kickback",
+              "primaryMuscle": "Glutes",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-calf-raise",
+              "exerciseName": "Dumbbell calf raise",
+              "primaryMuscle": "Calves",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "standing-calf-raise",
+              "exerciseName": "Standing calf raise (machine)",
+              "primaryMuscle": "Calves",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "crunch",
+              "exerciseName": "Crunch",
+              "primaryMuscle": "Abs",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-crunch",
+              "exerciseName": "Cable crunch",
+              "primaryMuscle": "Abs",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            }
+          ]
+        }
+      ],
+      "structureClaimIds": [
+        "training.frequency",
+        "training.volume",
+        "training.exercise-order"
+      ],
+      "warnings": [],
+      "origin": "Generated from profile"
+    },
+    {
+      "id": "01e506fecd6a4e2e9e80ca3efc224cf7",
+      "userId": "30a1a3f7fa4e483a9ae9d005421f9e0e",
+      "version": 2,
+      "isActive": true,
+      "createdAtUtc": "2026-12-18T21:19:31.2625959Z",
+      "splitName": "Upper / lower",
+      "days": [
+        {
+          "index": 0,
+          "name": "Upper A",
+          "exercises": [
+            {
+              "exerciseId": "barbell-row",
+              "exerciseName": "Barbell row",
+              "primaryMuscle": "Back",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "barbell-bench-press",
+              "exerciseName": "Barbell bench press",
+              "primaryMuscle": "Chest",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-shoulder-press",
+              "exerciseName": "Dumbbell shoulder press",
+              "primaryMuscle": "Shoulders",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "close-grip-bench-press",
+              "exerciseName": "Close-grip bench press",
+              "primaryMuscle": "Triceps",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "straight-arm-pulldown",
+              "exerciseName": "Straight-arm pulldown",
+              "primaryMuscle": "Back",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-fly",
+              "exerciseName": "Cable fly",
+              "primaryMuscle": "Chest",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-lateral-raise",
+              "exerciseName": "Cable lateral raise",
+              "primaryMuscle": "Shoulders",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-pushdown",
+              "exerciseName": "Cable triceps pushdown",
+              "primaryMuscle": "Triceps",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-curl",
+              "exerciseName": "Cable curl",
+              "primaryMuscle": "Biceps",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-curl",
+              "exerciseName": "Dumbbell curl",
+              "primaryMuscle": "Biceps",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Lower A",
+          "exercises": [
+            {
+              "exerciseId": "back-squat",
+              "exerciseName": "Barbell back squat",
+              "primaryMuscle": "Quads",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-romanian-deadlift",
+              "exerciseName": "Dumbbell Romanian deadlift",
+              "primaryMuscle": "Hamstrings",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "barbell-hip-thrust",
+              "exerciseName": "Barbell hip thrust",
+              "primaryMuscle": "Glutes",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "leg-extension",
+              "exerciseName": "Leg extension",
+              "primaryMuscle": "Quads",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "lying-leg-curl",
+              "exerciseName": "Lying leg curl",
+              "primaryMuscle": "Hamstrings",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-kickback",
+              "exerciseName": "Cable glute kickback",
+              "primaryMuscle": "Glutes",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "bodyweight-calf-raise",
+              "exerciseName": "Bodyweight calf raise",
+              "primaryMuscle": "Calves",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-calf-raise",
+              "exerciseName": "Dumbbell calf raise",
+              "primaryMuscle": "Calves",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-crunch",
+              "exerciseName": "Cable crunch",
+              "primaryMuscle": "Abs",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "crunch",
+              "exerciseName": "Crunch",
+              "primaryMuscle": "Abs",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Upper B",
+          "exercises": [
+            {
+              "exerciseId": "lat-pulldown",
+              "exerciseName": "Lat pulldown",
+              "primaryMuscle": "Back",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-bench-press",
+              "exerciseName": "Dumbbell bench press",
+              "primaryMuscle": "Chest",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "machine-shoulder-press",
+              "exerciseName": "Machine shoulder press",
+              "primaryMuscle": "Shoulders",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "dip",
+              "exerciseName": "Dip",
+              "primaryMuscle": "Triceps",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "straight-arm-pulldown",
+              "exerciseName": "Straight-arm pulldown",
+              "primaryMuscle": "Back",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-fly",
+              "exerciseName": "Dumbbell fly",
+              "primaryMuscle": "Chest",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-lateral-raise",
+              "exerciseName": "Dumbbell lateral raise",
+              "primaryMuscle": "Shoulders",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "overhead-dumbbell-extension",
+              "exerciseName": "Overhead dumbbell triceps extension",
+              "primaryMuscle": "Triceps",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-curl",
+              "exerciseName": "Dumbbell curl",
+              "primaryMuscle": "Biceps",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-curl",
+              "exerciseName": "Cable curl",
+              "primaryMuscle": "Biceps",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "Lower B",
+          "exercises": [
+            {
+              "exerciseId": "bulgarian-split-squat",
+              "exerciseName": "Bulgarian split squat",
+              "primaryMuscle": "Quads",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "romanian-deadlift",
+              "exerciseName": "Romanian deadlift",
+              "primaryMuscle": "Hamstrings",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-hip-thrust",
+              "exerciseName": "Dumbbell hip thrust",
+              "primaryMuscle": "Glutes",
+              "isCompound": true,
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 10,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 180,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest.trained-compound"
+              ]
+            },
+            {
+              "exerciseId": "leg-extension",
+              "exerciseName": "Leg extension",
+              "primaryMuscle": "Quads",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "seated-leg-curl",
+              "exerciseName": "Seated leg curl",
+              "primaryMuscle": "Hamstrings",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-kickback",
+              "exerciseName": "Cable glute kickback",
+              "primaryMuscle": "Glutes",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "dumbbell-calf-raise",
+              "exerciseName": "Dumbbell calf raise",
+              "primaryMuscle": "Calves",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "standing-calf-raise",
+              "exerciseName": "Standing calf raise (machine)",
+              "primaryMuscle": "Calves",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "crunch",
+              "exerciseName": "Crunch",
+              "primaryMuscle": "Abs",
+              "isCompound": false,
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            },
+            {
+              "exerciseId": "cable-crunch",
+              "exerciseName": "Cable crunch",
+              "primaryMuscle": "Abs",
+              "isCompound": false,
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "targetRirMin": 1,
+              "targetRirMax": 3,
+              "restSeconds": 90,
+              "claimIds": [
+                "training.rep-range",
+                "training.volume",
+                "training.proximity-to-failure",
+                "training.rest"
+              ]
+            }
+          ]
+        }
+      ],
+      "structureClaimIds": [
+        "training.frequency",
+        "training.volume",
+        "training.exercise-order"
+      ],
+      "warnings": [],
+      "origin": "Adjustment: Removed Barbell curl; the plan now uses an alternative for the same muscle where one is available."
+    }
+  ],
+  "workouts": [
+    {
+      "id": "a2fbf8aaea01454b94099ce9f1a8a1a2",
+      "userId": "30a1a3f7fa4e483a9ae9d005421f9e0e",
+      "planId": "01e506fecd6a4e2e9e80ca3efc224cf7",
+      "planVersion": 2,
+      "dayIndex": 0,
+      "performedAtUtc": "2026-12-14T17:00:00Z",
+      "exercises": [
+        {
+          "exerciseId": "barbell-row",
+          "sets": [
+            {
+              "weightKg": 50,
+              "reps": 10,
+              "rir": 2
+            },
+            {
+              "weightKg": 50,
+              "reps": 9,
+              "rir": 1
+            }
+          ]
+        }
+      ],
+      "notes": null
+    }
+  ],
+  "bodyweight": [
+    {
+      "id": "11e4a593a0a64623bc1c6d5c1c27f00c",
+      "userId": "30a1a3f7fa4e483a9ae9d005421f9e0e",
+      "dateUtc": "2026-12-15T00:00:00Z",
+      "weightKg": 64.2
+    }
+  ],
+  "adjustments": [
+    {
+      "id": "2b6a9904fdd843f3b16411154171d84d",
+      "userId": "30a1a3f7fa4e483a9ae9d005421f9e0e",
+      "createdAtUtc": "2026-12-18T21:19:31.260583Z",
+      "type": "ExcludeExercise",
+      "daysPerWeek": null,
+      "exerciseId": "barbell-curl",
+      "equipment": null,
+      "muscle": null,
+      "userNote": null,
+      "status": "Applied",
+      "outcome": "Removed Barbell curl; the plan now uses an alternative for the same muscle where one is available.",
+      "resultingPlanId": "01e506fecd6a4e2e9e80ca3efc224cf7",
+      "resultingPlanVersion": 2
+    }
+  ],
+  "sourceRules": [
+    {
+      "id": "c18d9aa68e194ad79cc74e7877f35f63",
+      "scope": "User",
+      "userId": "30a1a3f7fa4e483a9ae9d005421f9e0e",
+      "target": "Source",
+      "value": "pmid-19204579",
+      "action": "Whitelist",
+      "reason": "sample",
+      "createdBy": "user:30a1a3f7fa4e483a9ae9d005421f9e0e",
+      "createdAtUtc": "2026-12-18T21:19:31.6096178Z"
+    }
+  ],
+  "settings": {
+    "activeProfileId": "30a1a3f7fa4e483a9ae9d005421f9e0e",
+    "theme": "dark",
+    "barWeight": {
+      "Kg": 15
+    }
+  },
+  "workoutDrafts": [
+    {
+      "userId": "30a1a3f7fa4e483a9ae9d005421f9e0e",
+      "planId": "01e506fecd6a4e2e9e80ca3efc224cf7",
+      "dayIndex": 0,
+      "sets": {
+        "barbell-row": [
+          {
+            "weight": "52.5",
+            "reps": "8",
+            "rir": ""
+          }
+        ]
+      },
+      "savedAtUtc": "2026-12-18T21:19:31.709043Z"
+    }
+  ]
+}

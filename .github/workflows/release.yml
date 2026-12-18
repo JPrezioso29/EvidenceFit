@@ -1,0 +1,98 @@
+# Publishes a release when a version tag is pushed (docs/DECISIONS.md, ADR-026; how-to: docs/RELEASING.md).
+#
+#   git tag v0.2.0 && git push origin v0.2.0          a release
+#   git tag v0.2.0-beta.1 && git push origin v0.2.0-beta.1   a pre-release (any tag with a "-")
+#
+# Order, and nothing is published unless every step before it passed:
+#   1. prepare  the tag matches <Version> in EvidenceFit.Desktop.csproj; CHANGELOG.md has a section for it;
+#               the evidence the release ships passes scripts/check-evidence.cs.
+#   2. checks   every test and the four desktop builds, each started and checked (ci.yml, called).
+#   3. publish  a GitHub Release with the four packages, SHA256SUMS.txt and the changelog section as its notes.
+#
+# Cost: the same free minutes as CI (see ci.yml); no paid service, no secrets beyond the run's own token.
+# Security: only the publish job may write, and only to this repository's releases.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    env:
+      DOTNET_NOLOGO: true
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The tag matches the app's version
+        id: version
+        run: ./scripts/release-version.sh "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: The changelog has notes for this version
+        run: ./scripts/release-notes.sh "${{ steps.version.outputs.version }}" > release-notes.md
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Evidence check (the gate in place of a human review, ADR-019)
+        run: dotnet run scripts/check-evidence.cs -- src/EvidenceFit.Desktop/evidence.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: release-notes.md
+
+  checks:
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+
+  publish:
+    needs: [prepare, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: EvidenceFit-*
+          path: dist
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+          path: dist
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum EvidenceFit-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          prerelease=""
+          if [ "${{ needs.prepare.outputs.prerelease }}" = "true" ]; then prerelease="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" dist/EvidenceFit-* dist/SHA256SUMS.txt \
+            --verify-tag --title "EvidenceFit ${{ needs.prepare.outputs.version }}" \
+            --notes-file dist/release-notes.md $prerelease

@@ -87,6 +87,11 @@ public static class LocalJson
     public static T Clone<T>(T value) => JsonSerializer.Deserialize<T>(JsonSerializer.SerializeToUtf8Bytes(value, Options), Options)!;
 }
 
+/// <summary>The data file was saved by a newer version of the app. It is left untouched.</summary>
+public sealed class NewerDataFileException(string path) : InvalidOperationException(
+    $"Your data file ({path}) was saved by a newer version of EvidenceFit. Install that version (or a later one) " +
+    "to open it. The file has not been changed.");
+
 /// <summary>
 /// The user's data file (evidencefit-data.json) with safe reads and writes. Design (ADR-020):
 /// <list type="bullet">
@@ -172,7 +177,23 @@ public sealed class LocalDataFile(IOptions<LocalOptions> options, ILogger<LocalD
         System.IO.Directory.CreateDirectory(Directory);
         if (!File.Exists(FilePath)) return _data = new PersonalData();
 
-        if (TryRead(FilePath, out var data)) return _data = data;
+        if (TryRead(FilePath, out var data))
+        {
+            // A file from a newer version of the app may hold things this version does not know about; saving it
+            // here would drop them. Refuse, and leave the file exactly as it is (ADR-026).
+            if (data.FormatVersion > PersonalData.CurrentFormat)
+                throw new NewerDataFileException(FilePath);
+            if (data.FormatVersion < PersonalData.CurrentFormat)
+            {
+                // An upgrade: keep a copy of the file as the older version wrote it before anything is changed.
+                var before = Path.Combine(EnsureBackupDirectory(),
+                    $"evidencefit-data.before-format-{PersonalData.CurrentFormat}-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json");
+                File.Copy(FilePath, before);
+                log.LogInformation("Upgrading the data file from format {Old} to {New}; the old file was copied to {Copy}.",
+                    data.FormatVersion, PersonalData.CurrentFormat, before);
+            }
+            return _data = data;
+        }
 
         // Never overwrite a file we could not read: keep it for recovery, then fall back to the newest backup.
         var aside = Path.Combine(Directory, $"evidencefit-data.unreadable-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json");
@@ -207,6 +228,7 @@ public sealed class LocalDataFile(IOptions<LocalOptions> options, ILogger<LocalD
     {
         if (!skipDailyBackup) DailyBackup();
         data.SavedAtUtc = DateTime.UtcNow;
+        data.FormatVersion = PersonalData.CurrentFormat; // the file is now in this version's format
         var temp = FilePath + ".tmp";
         using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
         {
