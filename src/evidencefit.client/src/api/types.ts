@@ -315,6 +315,8 @@ export interface NextExerciseView {
   exerciseId: string;
   exerciseName: string;
   isBodyweight: boolean;
+  /** Done with a barbell: the workout screen shows plates per side. */
+  usesBarbell: boolean;
   prescription: Recommendation<PrescriptionValues>;
   load: Recommendation<LoadDecision>;
   lastSets: SetLog[];

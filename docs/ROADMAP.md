@@ -46,6 +46,7 @@ Done looks like this:
 - **2026-12-18: dark theme and tidy-up**: dark colours that follow the system setting, with a Theme menu in the footer; out-of-date comments about sign-in and human review corrected.
 - **2026-12-17: licence and cleanup**: EvidenceFit is Apache 2.0, copyright JPrezioso29 (ADR-023); the old personal-data collections were deleted from MongoDB (`evidencefit` and `evidencefit_test`), leaving only the evidence.
 - **2026-12-17: website sign-in removed** (ADR-022): no accounts anywhere. The API project is now the developer's workbench on this PC; its test profiles live in a data file like the app's, and MongoDB holds only the evidence. Old personal-data collections are left untouched.
+- **2026-12-18: rest timer and plate calculator** on the workout screen: the timer starts when a set's reps are entered, at the plan's cited rest; barbell exercises show plates per side (bar weight adjustable).
 - **2026-12-18: Android groundwork** (ADR-024): the app's logic moved into the web-server-free library `src/EvidenceFit.App`, and the screens can reach it through MAUI's HybridWebView bridge as well as fetch. Waiting on the owner to install the MAUI workload, Android SDK and Java (Visual Studio Installer).
 - **Next:** the Android app itself (ADR-024, step 3), then iPhone (needs a Mac and Apple's yearly fee: the owner's decision).
 - **Set aside by the owner for now (2026-12-17):** Apple notarization (paid; without it macOS needs "Open Anyway" once) and Windows code signing (paid; without it SmartScreen warns on first run).

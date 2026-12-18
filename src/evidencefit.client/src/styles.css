@@ -189,6 +189,17 @@ ul.plain li { align-items: center; justify-content: space-between; }
 .footer .theme-picker { display: inline-flex; margin-left: 12px; font-weight: 400; }
 .footer .theme-picker select { padding: 2px 6px; font-size: 0.85rem; }
 
+/* ---------- Workout screen: rest timer and plates ---------- */
+.rest-timer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; padding: 10px 24px; background: var(--surface); border-top: 2px solid var(--accent); box-shadow: 0 -2px 8px var(--shadow); }
+.rest-timer.done { border-top-color: var(--ok); background: var(--ok-bg); }
+.rest-timer .rest-clock { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.rest-timer .rest-actions { display: flex; gap: 8px; }
+/* Room at the bottom so the timer never covers the Save button. */
+.app:has(.rest-timer) main { padding-bottom: 96px; }
+.plates { margin: 4px 0 8px; font-size: 0.9rem; display: flex; flex-direction: column; gap: 4px; }
+.plates label.inline input { width: 5em; }
+
 /* ---------- Phones and narrow windows ----------
    One column, tighter spacing, the page links in one row that scrolls sideways, and tables that scroll inside
    their card instead of squeezing. The workout log's sets table keeps its four columns: it is built to fit. */

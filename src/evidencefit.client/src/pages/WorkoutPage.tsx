@@ -1,10 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type { LoggedWorkoutView, NextExerciseView, NextWorkoutView, UnitSystem } from '../api/types';
 import { ErrorBox, NoAnswer, RecommendationView } from '../components/Evidence';
 import { useLoad, useProfile } from '../profile';
 import { toDisplay, toKg, unitLabel } from '../units';
+import { PlateLine } from '../workout/PlateLine';
+import { RestTimerBar } from '../workout/RestTimerBar';
+import { readBarWeight, saveBarWeight } from '../workout/plates';
+import { startRest, type RestState } from '../workout/restTimer';
 
 interface SetRow { weight: string; reps: string; rir: string }
 
@@ -21,6 +25,8 @@ const RIR_OPTIONS = [
 /**
  * The training loop: shows today's session with loads adjusted from your last log, lets you record every set
  * (weight, reps, difficulty as reps in reserve), and then shows how each exercise changes next time.
+ * Entering a set's reps starts the rest timer at the exercise's prescribed rest; barbell exercises show the plates
+ * per side for each weight (workout/).
  */
 export default function WorkoutPage() {
   const { profile } = useProfile();
@@ -33,6 +39,9 @@ export default function WorkoutPage() {
   const [error, setError] = useState<unknown>(null);
   const [saving, setSaving] = useState(false);
   const [swapping, setSwapping] = useState(false);
+  const [rest, setRest] = useState<RestState | null>(null);
+  const [bar, setBar] = useState(() => readBarWeight(units));
+  const changeBar = (w: number) => { setBar(w); saveBarWeight(units, w); };
 
   useEffect(() => {
     if (next.data) setRows(initialRows(next.data, units));
@@ -119,22 +128,30 @@ export default function WorkoutPage() {
       <form onSubmit={submit}>
         {workout.exercises.map((x) => (
           <ExerciseCard key={x.exerciseId} x={x} units={units} rows={rows[x.exerciseId] ?? []} onSwap={() => void swap(x)} swapping={swapping}
+            bar={bar} onBarChange={changeBar}
+            onRest={(seconds) => setRest(startRest(x.exerciseName, seconds, Date.now()))}
             onChange={(i, f, v) => update(x.exerciseId, i, f, v)}
             onAddSet={() => setRows((r) => ({ ...r, [x.exerciseId]: [...(r[x.exerciseId] ?? []), { ...(r[x.exerciseId]?.at(-1) ?? { weight: '', reps: '', rir: '' }), reps: '', rir: '' }] }))} />
         ))}
         <ErrorBox error={error} />
         <button className="primary" type="submit" disabled={saving}>Save workout</button>
       </form>
+      {rest && <RestTimerBar rest={rest} onChange={setRest} onClose={() => setRest(null)} />}
     </section>
   );
 }
 
-function ExerciseCard({ x, units, rows, onChange, onAddSet, onSwap, swapping }: {
+function ExerciseCard({ x, units, rows, onChange, onAddSet, onSwap, swapping, onRest, bar, onBarChange }: {
   x: NextExerciseView; units: UnitSystem; rows: SetRow[];
   onChange: (i: number, field: keyof SetRow, value: string) => void; onAddSet: () => void;
-  onSwap: () => void; swapping: boolean;
+  onSwap: () => void; swapping: boolean; onRest: (seconds: number) => void;
+  bar: number; onBarChange: (w: number) => void;
 }) {
   const p = x.prescription.value;
+  const restSeconds = p?.restSeconds ?? null;
+  // Reps typed into a set that was empty mean the set is done: start the rest when the person moves on.
+  // Correcting a set that already had reps does not restart it.
+  const repsAtFocus = useRef<string>('');
   return (
     <div className="card">
       <h2>{x.exerciseName}</h2>
@@ -171,7 +188,10 @@ function ExerciseCard({ x, units, rows, onChange, onAddSet, onSwap, swapping }: 
             <tr key={i}>
               <td>{i + 1}</td>
               <td><input aria-label={`${x.exerciseName}, set ${i + 1} weight`} type="number" step="0.5" min={0} value={r.weight} onChange={(e) => onChange(i, 'weight', e.target.value)} /></td>
-              <td><input aria-label={`${x.exerciseName}, set ${i + 1} reps`} type="number" min={0} max={100} value={r.reps} onChange={(e) => onChange(i, 'reps', e.target.value)} /></td>
+              <td><input aria-label={`${x.exerciseName}, set ${i + 1} reps`} type="number" min={0} max={100} value={r.reps}
+                onFocus={(e) => { repsAtFocus.current = e.target.value; }}
+                onBlur={(e) => { if (restSeconds !== null && repsAtFocus.current === '' && Number(e.target.value) > 0) onRest(restSeconds); }}
+                onChange={(e) => onChange(i, 'reps', e.target.value)} /></td>
               <td>
                 <select aria-label={`${x.exerciseName}, set ${i + 1} reps in reserve`} value={r.rir} onChange={(e) => onChange(i, 'rir', e.target.value)}>
                   <option value="">not recorded</option>
@@ -182,7 +202,11 @@ function ExerciseCard({ x, units, rows, onChange, onAddSet, onSwap, swapping }: 
           ))}
         </tbody>
       </table>
-      <button type="button" onClick={onAddSet}>Add set</button>
+      {x.usesBarbell && <PlateLine weights={rows.map((r) => Number(r.weight))} units={units} bar={bar} onBarChange={onBarChange} />}
+      <div className="row wrap">
+        <button type="button" onClick={onAddSet}>Add set</button>
+        {restSeconds !== null && <button type="button" onClick={() => onRest(restSeconds)}>Start rest timer ({restSeconds / 60} min)</button>}
+      </div>
     </div>
   );
 }

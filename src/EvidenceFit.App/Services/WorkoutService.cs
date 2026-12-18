@@ -8,6 +8,8 @@ public sealed record NextExerciseView(
     string ExerciseId,
     string ExerciseName,
     bool IsBodyweight,
+    /// <summary>True when the exercise is done with a barbell: the workout screen then offers the plate calculator.</summary>
+    bool UsesBarbell,
     Recommendation<PrescriptionValues> Prescription,
     Recommendation<LoadDecision> Load,
     IReadOnlyList<SetLog> LastSets,
@@ -111,7 +113,8 @@ public sealed class WorkoutService(IProfileStore profiles, IExerciseStore exerci
 
         var stall = prescription.HasAnswer ? StallDetector.Advise(exercise, sessions, profile, catalog.Values, inPlan, ctx) : null;
 
-        return new(planned.ExerciseId, planned.ExerciseName, exercise?.IsBodyweight ?? false, prescription, load, last?.Sets ?? [], stall);
+        return new(planned.ExerciseId, planned.ExerciseName, exercise?.IsBodyweight ?? false,
+            exercise?.Equipment.Contains(Equipment.Barbell) ?? false, prescription, load, last?.Sets ?? [], stall);
     }
 }
 
