@@ -2,7 +2,7 @@ using EvidenceFit.Core.Evidence;
 using EvidenceFit.Core.Nutrition;
 using EvidenceFit.Infrastructure.Stores;
 
-namespace EvidenceFit.Api.Services;
+namespace EvidenceFit.App.Services;
 
 public sealed record GuidanceView(
     IReadOnlyList<GuidanceSection> Sections,

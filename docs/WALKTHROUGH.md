@@ -38,7 +38,7 @@ Exercise: run `dotnet test` and read `ProgressionEngineTests`. Each test name is
 | `Infrastructure/Stores/UserDataStores.cs` | `PlanStore.SaveNewVersionAsync`: the insert-then-deactivate order and why it's safe. |
 | `Infrastructure/PubMed/PubMedClient.cs` | Rate limiting (NCBI's 3 requests/second), publication-type mapping. |
 | `Infrastructure/PubMed/PubMedClient.cs` | `ClassifyIntegrity`: how PubMed's retraction and concern markers are read. |
-| `Api/Services/SourceVerificationWorker.cs` | The daily re-check that catches new retractions. |
+| `App/Services/SourceVerificationWorker.cs` | The daily re-check that catches new retractions. |
 | `Infrastructure/PubMed/SourceIngestionService.cs` | Import leaves sources untrusted; verification keeps statuses on network errors. |
 | `Infrastructure/Seed/*.cs` | The verified starting evidence. `SeedClaims` shows how to write a claim. |
 
@@ -63,8 +63,8 @@ Exercise: run `dotnet test` and read `ProgressionEngineTests`. Each test name is
 | `Api/Services/StartupTasks.cs` | Index creation and seeding (awaited), then verification (in the background). |
 | `Core/Training/StallDetector.cs` | What counts as a stall, and why the threshold comes from a claim. |
 | `Core/Training/ProgressSummary.cs` | Chart data from logs: arithmetic only, so no citations. |
-| `Api/Services/WorkoutService.cs` | The feedback loop: next workout, log, "what changes next time". |
-| `Api/Services/PlanService.cs` | `AdjustAsync`: apply, regenerate, save only on success, record the outcome. |
+| `App/Services/WorkoutService.cs` | The feedback loop: next workout, log, "what changes next time". |
+| `App/Services/PlanService.cs` | `AdjustAsync`: apply, regenerate, save only on success, record the outcome. |
 | `Api/Contracts/Inputs.cs` | Request DTOs, separate from domain types (prevents mass assignment). |
 | `Api/Access/ProfileOwnershipFilter.cs` | The single check that a profile in the route exists and belongs to the owner. |
 | `tests/EvidenceFit.Api.Tests/ApiTests.cs` | The access and deletion guarantees, proven through real HTTP and MongoDB. |

@@ -1,3 +1,4 @@
+using EvidenceFit.App.Services;
 using EvidenceFit.Api.Contracts;
 using EvidenceFit.Api.Services;
 using EvidenceFit.Core.Training;

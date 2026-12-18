@@ -1,7 +1,7 @@
 using EvidenceFit.Core.Training;
 using EvidenceFit.Infrastructure.Stores;
 
-namespace EvidenceFit.Api.Services;
+namespace EvidenceFit.App.Services;
 
 public sealed record AdjustmentOutcome(AdjustmentRequest Request, PlanView? Plan);
 

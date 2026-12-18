@@ -1,9 +1,8 @@
-using EvidenceFit.Api.Infrastructure;
 using EvidenceFit.Core.Evidence;
 using EvidenceFit.Core.Training;
 using EvidenceFit.Infrastructure.Stores;
 
-namespace EvidenceFit.Api.Services;
+namespace EvidenceFit.App.Services;
 
 public sealed record NextExerciseView(
     string ExerciseId,
@@ -49,7 +48,7 @@ public sealed class WorkoutService(IProfileStore profiles, IExerciseStore exerci
     public async Task<LoggedWorkoutView> LogAsync(string userId, WorkoutLog log, CancellationToken ct)
     {
         var profile = await profiles.GetAsync(userId, ct) ?? throw new KeyNotFoundException("Profile not found.");
-        var plan = await plans.GetActiveAsync(userId, ct) ?? throw new UserFacingException(StatusCodes.Status409Conflict, "Generate a plan before logging workouts.");
+        var plan = await plans.GetActiveAsync(userId, ct) ?? throw new UserFacingException(409, "Generate a plan before logging workouts.");
         if (log.DayIndex < 0 || log.DayIndex >= plan.Days.Count) throw new ArgumentOutOfRangeException(nameof(log), "No such day in the plan.");
 
         log.Id = Ids.New();
@@ -59,14 +58,14 @@ public sealed class WorkoutService(IProfileStore profiles, IExerciseStore exerci
         if (log.PerformedAtUtc == default) log.PerformedAtUtc = DateTime.UtcNow;
         log.Exercises = log.Exercises.Where(e => e.Sets.Count > 0).ToList();
         if (log.Exercises.Count == 0)
-            throw new UserFacingException(StatusCodes.Status400BadRequest, "Log at least one set.");
+            throw new UserFacingException(400, "Log at least one set.");
 
         // Any exercise in the catalog may be logged (users substitute), but unknown ids would be stored as
         // history nothing can ever read back, so they are refused.
         var catalog = (await exercises.AllAsync(ct)).ToDictionary(e => e.Id);
         var unknown = log.Exercises.Select(e => e.ExerciseId).Where(id => !catalog.ContainsKey(id)).Distinct().ToList();
         if (unknown.Count > 0)
-            throw new UserFacingException(StatusCodes.Status400BadRequest, $"Unknown exercise: {string.Join(", ", unknown)}.");
+            throw new UserFacingException(400, $"Unknown exercise: {string.Join(", ", unknown)}.");
 
         await workouts.InsertAsync(log, ct);
 

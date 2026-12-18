@@ -13,22 +13,50 @@ export class ApiError extends Error {
  */
 export const NO_ACCESS_EVENT = 'evidencefit:no-access';
 
+/** What one call to the app's logic returns, whichever way it travelled. */
+interface RawResponse {
+  status: number;
+  statusText: string;
+  /** The response body as text; empty for 204. */
+  body: string;
+}
+
+/** The Android app's bridge (MAUI HybridWebView), present only inside that app. */
+interface HybridBridge {
+  InvokeDotNet(method: string, args: unknown[]): Promise<unknown>;
+}
+const bridge = (): HybridBridge | undefined => (window as unknown as { HybridWebView?: HybridBridge }).HybridWebView;
+
 /**
- * The only function that talks to the server. 204 becomes null; any non-2xx becomes an ApiError whose message
- * combines the problem title, detail and validation errors, so pages can just show `error.message`.
- * The installed app's launch cookie is HttpOnly: this code never sees it, the browser sends it (same origin).
+ * Sends one request. In a browser, the workbench and the desktop app it is an ordinary same-origin fetch (the
+ * installed app's launch cookie is HttpOnly: this code never sees it). On Android there is no web server, so it
+ * goes to C# through the HybridWebView bridge instead: the C# method "Request" takes the same method, path and
+ * JSON body and answers with the same status and body (docs/ROADMAP.md, Android plan).
  */
-async function request<T>(method: string, path: string, body?: unknown): Promise<T | null> {
+async function send(method: string, path: string, body: string | undefined): Promise<RawResponse> {
+  const native = bridge();
+  if (native) {
+    const reply = await native.InvokeDotNet('Request', [method, path, body ?? null]);
+    return (typeof reply === 'string' ? JSON.parse(reply) : reply) as RawResponse;
+  }
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const res = await fetch(`/api${path}`, { method, headers, body });
+  return { status: res.status, statusText: res.statusText, body: res.status === 204 ? '' : await res.text() };
+}
 
-  const res = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+/**
+ * The only function that talks to the app's logic. 204 becomes null; any non-2xx becomes an ApiError whose message
+ * combines the problem title, detail and validation errors, so pages can just show `error.message`.
+ */
+export async function request<T>(method: string, path: string, body?: unknown): Promise<T | null> {
+  const res = await send(method, path, body === undefined ? undefined : JSON.stringify(body));
   if (res.status === 204) return null;
   if (res.status === 401) window.dispatchEvent(new Event(NO_ACCESS_EVENT));
-  if (!res.ok) {
-    let message = `${res.status} ${res.statusText}`;
+  if (res.status < 200 || res.status > 299) {
+    let message = `${res.status} ${res.statusText}`.trim();
     try {
-      const p = await res.json();
+      const p = JSON.parse(res.body);
       const errors = p.errors ? Object.values(p.errors as Record<string, string[]>).flat().join(' ') : '';
       message = [p.title, p.detail, errors].filter(Boolean).join(': ');
     } catch {
@@ -36,7 +64,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     }
     throw new ApiError(res.status, message);
   }
-  return (await res.json()) as T;
+  return JSON.parse(res.body) as T;
 }
 
 const get = <T>(p: string) => request<T>('GET', p);

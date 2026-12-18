@@ -250,3 +250,18 @@ A GitHub Actions workflow builds and tests everything with MongoDB as a free ser
 - No per-file licence headers: Apache 2.0 does not require them, and the root files cover the whole repository.
 
 **Consequences.** Anyone the code is shared with may use, change and sell it, provided they keep the notices, state their changes and include the NOTICE file; they also receive a patent licence from contributors. The repository stays private; this applies once the code or the app is shared. The evidence summaries are written by an AI from PubMed abstracts (ADR-019) and are covered by the same licence; the papers themselves are only cited, never copied.
+
+## ADR-024: The Android app: MAUI HybridWebView calling the shared logic directly
+
+**Status.** Accepted 2026-12-18; groundwork done, the app itself waits for the Android build tools.
+
+**Context.** The Windows, macOS and Linux apps run the ASP.NET Core API inside the app and show the React screens in a Photino window (ADR-020). ASP.NET Core does not run on Android, so the phone app cannot host the API the same way.
+
+**Decisions.**
+1. **Shared library.** The plan, workout and guidance services and the PubMed checks moved from the API project into `src/EvidenceFit.App`, which has no web-server dependency. The API's controllers call it as before; the Android app will call it directly.
+2. **One request function, two routes.** `client/src/api/client.ts` `send()` uses fetch in a browser and in the desktop app, and `window.HybridWebView.InvokeDotNet('Request', [method, path, body])` inside the Android app. Every screen stays the same; the C# side answers with the same status codes and JSON (`client.test.ts` covers both routes).
+3. **Next steps** (with the tools installed): a MAUI Android project (`src/EvidenceFit.Android`) with a HybridWebView showing the built React screens; a C# `Request` router that maps the same paths to the shared services and the local data file (in the app's private storage); a test that every path the client uses has a route; backup and restore through Android's share sheet and file picker; the licences screen extended with the MAUI and AndroidX components; an Android build in CI.
+4. **Distribution.** An APK installed directly (sideloading): free. The Play Store has a one-time fee and is not used.
+5. **Tools.** The owner installs the free MAUI workload, Android SDK and Java through Visual Studio Installer and accepts the Android SDK licence there. Testing is on an emulator on the development PC and on the owner's phone.
+
+**Consequences.** The MongoDB driver still comes along with the Infrastructure library; it is unused on the phone. Splitting it out is possible later if the app's size matters.

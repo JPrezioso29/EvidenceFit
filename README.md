@@ -97,7 +97,8 @@ EvidenceFit.slnx                 Visual Studio solution
 docker-compose.yml               Local MongoDB
 src/EvidenceFit.Core/            Domain model and pure logic (no I/O): evidence gate, plan, progression, nutrition
 src/EvidenceFit.Infrastructure/  MongoDB, PubMed client, seed data
-src/EvidenceFit.Api/             ASP.NET Core Web API: controllers, services, EvidenceFitApp.cs (shared startup)
+src/EvidenceFit.App/            The app's logic without a web server (services, PubMed checks); shared with Android
+src/EvidenceFit.Api/             ASP.NET Core Web API: controllers, startup tasks, EvidenceFitApp.cs (shared startup)
 src/EvidenceFit.Desktop/         Windows desktop app: Photino window around the API in local mode
 src/evidencefit.client/          React + TypeScript UI (Visual Studio .esproj)
 tests/EvidenceFit.Core.Tests/    xUnit tests (including on-device storage and the licence inventory)

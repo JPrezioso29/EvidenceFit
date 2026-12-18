@@ -28,6 +28,7 @@
   <ItemGroup>
     <ProjectReference Include="..\EvidenceFit.Core\EvidenceFit.Core.csproj" />
     <ProjectReference Include="..\EvidenceFit.Infrastructure\EvidenceFit.Infrastructure.csproj" />
+    <ProjectReference Include="..\EvidenceFit.App\EvidenceFit.App.csproj" />
     <!-- Builds the React app and copies it into wwwroot on publish. Not a code dependency. -->
     <ProjectReference Include="..\evidencefit.client\evidencefit.client.esproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>

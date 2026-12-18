@@ -1,13 +1,9 @@
+using EvidenceFit.App;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EvidenceFit.Api.Infrastructure;
 
-/// <summary>An error the user caused and can fix (bad input, missing prerequisite). Its message is shown to them.</summary>
-public sealed class UserFacingException(int statusCode, string message) : Exception(message)
-{
-    public int StatusCode { get; } = statusCode;
-}
 
 /// <summary>
 /// Maps exceptions to RFC 7807 problem responses. Expected errors get their own status and message;

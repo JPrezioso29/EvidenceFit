@@ -1,6 +1,10 @@
 using EvidenceFit.Infrastructure.PubMed;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
-namespace EvidenceFit.Api.Services;
+namespace EvidenceFit.App.Services;
 
 /// <summary>
 /// Re-checks every PubMed source, then looks for newer reviews of each claim's topic (ADR-016), in the background: once at startup (Evidence:VerifyOnStartup, default on) and

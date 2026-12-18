@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/EvidenceFit.Api/EvidenceFit.Api.csproj" />
+    <Project Path="src/EvidenceFit.App/EvidenceFit.App.csproj" />
     <Project Path="src/EvidenceFit.Core/EvidenceFit.Core.csproj" />
     <Project Path="src/EvidenceFit.Desktop/EvidenceFit.Desktop.csproj" />
     <Project Path="src/EvidenceFit.Infrastructure/EvidenceFit.Infrastructure.csproj" />
