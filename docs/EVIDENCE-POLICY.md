@@ -61,6 +61,8 @@ Importing a retracted paper is allowed (so its status is visible) but it can nev
 
 All 15 seed PMIDs, titles, journals and years were checked against PubMed esummary, and every seed claim was checked against the paper's abstract. The one exception is the sleep claim, whose recommendation (7 or more hours) is in the full-text consensus statement, not the PubMed abstract. Its locator says so.
 
+Added 2026-12-18, checked the same way: the menstrual cycle (McNulty 2020 meta-analysis, Thompson 2020 systematic review), aerobic activity for health (WHO 2020 guidelines, recorded as a position stand) and free weights vs machines (Haugen 2023 and Heidel 2022 meta-analyses). None has operational numbers: the WHO minutes are stated in its abstract.
+
 ## Review list: claims with operational numbers
 
 These claims contain numbers the sources support in direction or range but don't state exactly. Each one's `ParameterNotes` explains the choice. No human reviews them (ADR-019); they are listed so a development session revisits them first. Setting a claim to `Draft` makes the app give no answer for that piece of advice.
@@ -90,4 +92,6 @@ These claims contain numbers the sources support in direction or range but don't
 - **Percentage load changes for body-weight-only exercises.**
 - **Supplements other than creatine.** Deliberately out of scope for liability reasons, and because many products have questionable safety and efficacy evidence. Do not add supplement claims beyond creatine.
 - **Separate training programs for older lifters.** People 65 and over get a cited note that resistance training works for them, and a pointer to the NSCA position statement, but no changed numbers: the dose-response evidence is low quality.
+- **Cycle-based training programs.** Women get a cited note that research found no reason for a general rule, and are told to adjust to their own pattern; the app does not change sets or loads by cycle phase, because the evidence is trivial in size and mostly low quality. The note is not shown to male profiles, which the studies did not cover.
+- **Injury-specific exercise swaps.** The app cites that free weights and machines build muscle equally, which supports swapping for equipment or preference, but gives no advice for pain or injury: that goes to a health professional.
 - **Free-text requests,** for example about pain. They're saved for the developer; the user can remove the exercise themselves.

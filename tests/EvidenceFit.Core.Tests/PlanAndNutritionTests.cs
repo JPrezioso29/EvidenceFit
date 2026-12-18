@@ -192,6 +192,30 @@ public class NutritionAdvisorTests
         Assert.Equal(shown, s.SelectMany(x => x.Items).Any(i => i.Value?.Label == "Lifting at 65 and over"));
     }
 
+    [Theory]
+    [InlineData(Sex.Female, true)]
+    [InlineData(Sex.Male, false)]
+    public void The_menstrual_cycle_note_appears_only_for_female_profiles(Sex sex, bool shown)
+    {
+        var p = TestData.Profile();
+        p.Sex = sex;
+        var s = NutritionAdvisor.Build(p, TestData.Context(), DateTime.UtcNow);
+        var item = s.SelectMany(x => x.Items).FirstOrDefault(i => i.Value?.Label == "Training across the menstrual cycle");
+        Assert.Equal(shown, item is not null);
+        if (item is not null) Assert.Contains(item.Citations, c => c.SourceId == SeedSources.McNultyMenstrual2020);
+    }
+
+    [Fact]
+    public void Aerobic_activity_and_equipment_advice_cite_their_reviews()
+    {
+        var s = NutritionAdvisor.Build(TestData.Profile(), TestData.Context(), DateTime.UtcNow);
+        var aerobic = Item(s, "Aerobic activity for health");
+        Assert.Equal(150, aerobic.Value!.Min);
+        Assert.Equal(300, aerobic.Value!.Max);
+        Assert.Contains(aerobic.Citations, c => c.SourceId == SeedSources.Who2020);
+        Assert.Contains(Item(s, "Free weights or machines").Citations, c => c.SourceId == SeedSources.HaugenFreeWeights2023);
+    }
+
     [Fact]
     public void Every_item_either_cites_sources_or_explains_why_not()
     {

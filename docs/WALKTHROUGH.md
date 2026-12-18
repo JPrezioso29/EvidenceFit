@@ -76,7 +76,7 @@ Exercise: run `dotnet test` and read `ProgressionEngineTests`. Each test name is
 | File | Look for |
 |---|---|
 | `client/src/api/client.ts` | One `request` function; problem details become readable errors; a 401 shows the "cannot open your data" page. |
-| `client/src/theme.tsx`, `styles.css` | Light and dark colours: one set of CSS variables each. "Match system" (the default) follows the operating system; the footer's Theme menu can fix Light or Dark, remembered in the window's localStorage. Dark text is at least 7:1 against its background. |
+| `client/src/theme.tsx`, `styles.css` | Light and dark colours: one set of CSS variables each. "Match system" (the default) follows the operating system; the footer's Theme menu can fix Light or Dark, remembered in the window's localStorage. Dark text is at least 7:1 against its background. Below 700px wide (phones) the layout goes to one column, the page links scroll sideways in one row, wide tables scroll inside their card, fields use 16px text, and on touch screens controls are at least 44px tall. |
 | `client/src/auth.tsx`, `main.tsx` | Which links to show (Developer, desktop link handling), mirrored from the server; no sign-in. |
 | `client/src/components/Evidence.tsx` | `RecommendationView`, the single path for showing advice. |
 | `client/src/pages/WorkoutPage.tsx` | Logging weight, reps and RIR; the "what changes next time" screen. |

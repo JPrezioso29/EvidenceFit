@@ -55,6 +55,9 @@ public static class SeedClaims
         [ClaimKeys.TrainingConcurrentCardio] = "\"concurrent training\"[tiab]",
         [ClaimKeys.TrainingOlderAdults] = "\"resistance training\"[tiab] AND \"older adults\"[tiab]",
         [ClaimKeys.SupplementCreatine] = "\"creatine\"[tiab] AND \"resistance training\"[tiab]",
+        [ClaimKeys.TrainingMenstrualCycle] = "\"menstrual cycle\"[tiab] AND (\"resistance training\"[tiab] OR \"exercise performance\"[tiab])",
+        [ClaimKeys.TrainingFreeWeightsMachines] = "\"free weight\"[tiab] AND \"machine\"[tiab]",
+        [ClaimKeys.HealthAerobicActivity] = "\"physical activity\"[tiab] AND \"guidelines\"[tiab] AND \"adults\"[tiab]",
     };
 
     public static IReadOnlyList<Claim> All { get; } =
@@ -244,6 +247,26 @@ public static class SeedClaims
             "65 is the meta-analysis's inclusion criterion (mean age 65 or older); the app shows this note from that age.",
             (BordeOlderAdults2015, "Abstract, Results and Conclusions"),
             (NscaOlderAdults2019, "Abstract")),
+
+        C(ClaimKeys.TrainingMenstrualCycle, ClaimTopic.Training,
+            "A meta-analysis of 78 studies in women with regular cycles found that exercise performance might be trivially lower in the early follicular phase than in other phases. Because the effect was trivial, varied widely between studies and most studies were of low quality, the authors concluded that no general guidelines can be formed, and recommended a personal approach based on how each woman responds. A systematic review of 17 resistance training studies found conflicting results from small studies.",
+            new(),
+            null,
+            (McNultyMenstrual2020, "Abstract, Results and Conclusion"),
+            (ThompsonMenstrualRt2020, "Abstract, Results and Conclusions")),
+
+        C(ClaimKeys.TrainingFreeWeightsMachines, ClaimTopic.Training,
+            "Two meta-analyses found no difference in muscle growth between training with free weights and with machines. Strength gains were specific to the equipment trained with: each group improved more when tested on its own kind of equipment, and similarly on a neutral test. The authors conclude the choice can follow preference, goals and what a person is more likely to keep doing.",
+            new(),
+            null,
+            (HaugenFreeWeights2023, "Abstract, Results and Conclusion"),
+            (HeidelFreeWeights2022, "Abstract, Evidence synthesis and Conclusions")),
+
+        C(ClaimKeys.HealthAerobicActivity, ClaimTopic.Training,
+            "The WHO 2020 guidelines recommend that all adults do 150-300 minutes of moderate-intensity or 75-150 minutes of vigorous-intensity aerobic activity per week (or an equivalent combination), and regular muscle-strengthening activity. Some activity is better than none, and more is better for health.",
+            new() { ["moderateMinMin"] = 150, ["moderateMaxMin"] = 300, ["vigorousMinMin"] = 75, ["vigorousMaxMin"] = 150 },
+            null,
+            (Who2020, "Abstract, Results (adults)")),
 
         C(ClaimKeys.SupplementCreatine, ClaimTopic.Supplements,
             "Creatine monohydrate at 3-5 g/day is among the supplements an off-season bodybuilding review lists as possibly beneficial. The ISSN position stand reports that short- and long-term creatine supplementation is safe and well tolerated in healthy people.",

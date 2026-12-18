@@ -3,8 +3,8 @@ using EvidenceFit.Core.Evidence;
 namespace EvidenceFit.Infrastructure.Seed;
 
 /// <summary>
-/// The starting evidence base: 18 peer-reviewed sources. Every PMID, title, journal and year below was checked
-/// against PubMed esummary on 2026-12-16, and every claim that cites them (see <see cref="SeedClaims"/>) was
+/// The starting evidence base: 29 peer-reviewed sources. Every PMID, title, journal and year below was checked
+/// against PubMed esummary on the date noted beside it (2026-12-16 or 2026-12-18), and every claim that cites them (see <see cref="SeedClaims"/>) was
 /// checked against the paper's abstract. The startup verification job re-checks titles against PubMed.
 /// Source ids are "pmid-{PMID}" so they are stable and readable.
 /// </summary>
@@ -40,6 +40,14 @@ public static class SeedSources
     public const string WilsonConcurrent2012 = "pmid-22002517";
     public const string BordeOlderAdults2015 = "pmid-26420238";
     public const string NscaOlderAdults2019 = "pmid-31343601";
+
+    // Added 2026-12-18 for the menstrual cycle, aerobic activity for health, and free weights vs machines
+    // (checked against PubMed esummary and abstracts the same day).
+    public const string McNultyMenstrual2020 = "pmid-32661839";
+    public const string ThompsonMenstrualRt2020 = "pmid-31677121";
+    public const string Who2020 = "pmid-33239350";
+    public const string HaugenFreeWeights2023 = "pmid-37582807";
+    public const string HeidelFreeWeights2022 = "pmid-34609100";
 
     public static IReadOnlyList<Source> All { get; } =
     [
@@ -91,6 +99,17 @@ public static class SeedSources
             "Borde R, Hortobágyi T, Granacher U", "Sports Med", 2015, "10.1007/s40279-015-0385-9", EvidenceType.MetaAnalysis),
         S("31343601", "Resistance Training for Older Adults: Position Statement From the National Strength and Conditioning Association.",
             "Fragala MS, Cadore EL, Dorgo S, et al.", "J Strength Cond Res", 2019, "10.1519/JSC.0000000000003230", EvidenceType.PositionStand),
+        S("32661839", "The Effects of Menstrual Cycle Phase on Exercise Performance in Eumenorrheic Women: A Systematic Review and Meta-Analysis.",
+            "McNulty KL, Elliott-Sale KJ, Dolan E, et al.", "Sports Med", 2020, "10.1007/s40279-020-01319-3", EvidenceType.MetaAnalysis),
+        S("31677121", "The Effect of the Menstrual Cycle and Oral Contraceptives on Acute Responses and Chronic Adaptations to Resistance Training: A Systematic Review of the Literature.",
+            "Thompson B, Almarjawi A, Sculley D, Janse de Jonge X", "Sports Med", 2020, "10.1007/s40279-019-01219-1", EvidenceType.SystematicReview),
+        // A WHO guideline: recorded as a position stand, the closest type (an official recommendation from a body).
+        S("33239350", "World Health Organization 2020 guidelines on physical activity and sedentary behaviour.",
+            "Bull FC, Al-Ansari SS, Biddle S, et al.", "Br J Sports Med", 2020, "10.1136/bjsports-2020-102955", EvidenceType.PositionStand),
+        S("37582807", "Effect of free-weight vs. machine-based strength training on maximal strength, hypertrophy and jump performance - a systematic review and meta-analysis.",
+            "Haugen ME, Vårvik FT, Larsen S, et al.", "BMC Sports Sci Med Rehabil", 2023, "10.1186/s13102-023-00713-4", EvidenceType.MetaAnalysis),
+        S("34609100", "Machines and free weight exercises: a systematic review and meta-analysis comparing changes in muscle size, strength, and power.",
+            "Heidel KA, Novak ZJ, Dankel SJ", "J Sports Med Phys Fitness", 2022, "10.23736/S0022-4707.21.12929-9", EvidenceType.MetaAnalysis),
     ];
 
     private static Source S(string pmid, string title, string authors, string journal, int year, string doi, EvidenceType type) => new()

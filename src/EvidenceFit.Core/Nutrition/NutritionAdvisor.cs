@@ -128,6 +128,8 @@ public static class NutritionAdvisor
         // ---------- Training habits: cited advice without numbers to fill in (Min and Max stay empty) ----------
         var warmUp = ev.Check(ClaimKeys.TrainingWarmUp);
         var cardio = ev.Check(ClaimKeys.TrainingConcurrentCardio);
+        var aerobic = ev.Check(ClaimKeys.HealthAerobicActivity);
+        var equipment = ev.Check(ClaimKeys.TrainingFreeWeightsMachines);
         var habits = new List<Recommendation<Target>>
         {
             Recommendation<Target>.FromChecks([warmUp], () => (
@@ -136,6 +138,12 @@ public static class NutritionAdvisor
             Recommendation<Target>.FromChecks([cardio], () => (
                 new Target("Cardio alongside lifting", null, null, ""),
                 $"Cardio did not reduce muscle growth or maximal strength gains in the largest meta-analysis. It can reduce explosive strength gains when done in the same session; doing it at least {cardio.Param("minHoursApart")} hours apart avoided that. An older analysis linked frequent, long or running-based cardio to smaller gains.")),
+            Recommendation<Target>.FromChecks([aerobic], () => (
+                new Target("Aerobic activity for health", aerobic.Param("moderateMinMin"), aerobic.Param("moderateMaxMin"), "min/week, moderate"),
+                $"The WHO recommends {aerobic.Param("moderateMinMin")}-{aerobic.Param("moderateMaxMin")} minutes of moderate or {aerobic.Param("vigorousMinMin")}-{aerobic.Param("vigorousMaxMin")} minutes of vigorous aerobic activity a week, alongside muscle strengthening. Some is better than none.")),
+            Recommendation<Target>.FromChecks([equipment], () => (
+                new Target("Free weights or machines", null, null, ""),
+                "Muscle growth was the same with free weights and machines, so you can swap one for the other to suit your equipment or preference. Strength improves most on the kind of equipment you train with.")),
         };
         // Shown only from the age the studies covered. Below it, nothing is said (no claim covers younger lifters here).
         var older = ev.Check(ClaimKeys.TrainingOlderAdults);
@@ -143,6 +151,13 @@ public static class NutritionAdvisor
             habits.Add(Recommendation<Target>.FromChecks([older], () => (
                 new Target("Lifting at 65 and over", null, null, ""),
                 "Resistance training substantially improved strength in trials of healthy adults aged 65 and over. The NSCA position statement has specific guidance for frailty, sarcopenia and other chronic conditions.")));
+
+        // Shown only to people who set their profile to female, the population the studies covered.
+        var cycle = ev.Check(ClaimKeys.TrainingMenstrualCycle);
+        if (p.Sex == Sex.Female)
+            habits.Add(Recommendation<Target>.FromChecks([cycle], () => (
+                new Target("Training across the menstrual cycle", null, null, ""),
+                "Research has not found a reason for a general rule to change training by cycle phase: any drop in performance in the early follicular phase (around your period) was trivial. If you notice a pattern in how you feel or perform, adjust to it.")));
 
         return
         [

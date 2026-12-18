@@ -19,6 +19,9 @@ public static class ClaimKeys
     public const string TrainingWarmUp = "training.warm-up";
     public const string TrainingConcurrentCardio = "training.concurrent-cardio";
     public const string TrainingOlderAdults = "training.older-adults";   // (no parameters)
+    public const string TrainingMenstrualCycle = "training.menstrual-cycle"; // (no parameters)
+    public const string TrainingFreeWeightsMachines = "training.free-weights-vs-machines"; // (no parameters)
+    public const string HealthAerobicActivity = "health.aerobic-activity"; // moderateMinMin/Max, vigorousMinMin/Max (minutes per week)
 
     // Progression (ProgressionEngine)
     public const string ProgressionLoadIncrease = "progression.load-increase"; // repsOverTarget, minIncreasePct, maxIncreasePct

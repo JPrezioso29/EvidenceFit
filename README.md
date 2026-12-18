@@ -29,7 +29,7 @@ Prerequisites (all free): Visual Studio 2026 (or the .NET 10 SDK), and MongoDB, 
 
 3. The app opens straight away: there is no sign-in (ADR-022). Create a profile, generate a plan, and log a workout. This run is the developer's workbench: test profiles are saved to `Documents\EvidenceFit-Developer`, the evidence to MongoDB.
 
-On first start the API creates indexes and seeds 44 exercises, 24 PubMed-verified sources and 28 claims, written and checked against PubMed abstracts by an AI (ADR-019). It then re-checks every source against PubMed in the background, and again every day (this is how retracted papers are caught), and looks for newer reviews of each claim's topic. No human reviews the research: claims citing retracted papers are withheld automatically, and advice lists newer reviews on its topic for users to read. Every page says the evidence summaries were written by an AI. See docs/EVIDENCE-POLICY.md. Seeding only inserts what is missing, so new seed evidence also reaches an existing database.
+On first start the API creates indexes and seeds 44 exercises, 29 PubMed-verified sources and 31 claims, written and checked against PubMed abstracts by an AI (ADR-019). It then re-checks every source against PubMed in the background, and again every day (this is how retracted papers are caught), and looks for newer reviews of each claim's topic. No human reviews the research: claims citing retracted papers are withheld automatically, and advice lists newer reviews on its topic for users to read. Every page says the evidence summaries were written by an AI. See docs/EVIDENCE-POLICY.md. Seeding only inserts what is missing, so new seed evidence also reaches an existing database.
 
 ## Desktop app (Windows, macOS, Linux)
 
