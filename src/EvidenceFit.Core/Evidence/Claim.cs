@@ -4,7 +4,8 @@ public enum ClaimTopic { Training, Progression, Nutrition, Recovery, Supplements
 
 /// <summary>
 /// Review state of a claim. Only <see cref="Approved"/> claims can be used by the engines.
-/// New claims start as <see cref="Draft"/> so nothing reaches users before a developer has reviewed it.
+/// New claims start as <see cref="Draft"/>, so nothing reaches users until it is saved as approved on the Developer
+/// page. No human checks the research itself (ADR-019): claims are written and checked against PubMed by an AI.
 /// </summary>
 public enum ClaimStatus { Draft, Approved, Retired }
 

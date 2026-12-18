@@ -5,7 +5,11 @@ import App from './App';
 import { AuthProvider, useAuth } from './auth';
 import { ProfileProvider } from './profile';
 import LicensesPage from './pages/LicensesPage';
+import { applyTheme, readTheme } from './theme';
 import './styles.css';
+
+// Before the first render, so a dark-theme user never sees a light flash.
+applyTheme(readTheme());
 
 /**
  * There is no sign-in (ADR-022). The app shows nothing but an explanation only when the server refused this page:

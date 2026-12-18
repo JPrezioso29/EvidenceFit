@@ -1,5 +1,8 @@
-/* One stylesheet, organized as: tokens, layout, components. Colors are defined once as variables. */
+/* One stylesheet, organized as: tokens, layout, components. Colors are defined once as variables, in a light and a
+   dark set. The dark set applies when the system is dark, unless the person picked Light, or always when they
+   picked Dark (theme.ts sets data-theme on <html>). Dark text colors are at least 7:1 against their background. */
 :root {
+  color-scheme: light;
   --bg: #f5f6f8;
   --surface: #ffffff;
   --text: #1d2330;
@@ -13,12 +16,54 @@
   --warn-bg: #fff4dc;
   --bad: #a3262a;
   --bad-bg: #fde9ea;
+  --series: #257de0;  /* chart series: data-viz reference palette slot 1, light step */
+  --shadow: rgba(0, 0, 0, 0.12);
   --radius: 8px;
   --gap: 16px;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
   line-height: 1.45;
+}
+
+/* The same dark values twice: CSS cannot share one block between a media query and an attribute selector. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #121418;
+    --surface: #1c1f26;
+    --text: #e6e9ef;
+    --muted: #a7afbd;
+    --border: #363c48;
+    --accent: #79b0ff;
+    --accent-text: #0d1b33;
+    --ok: #6fd49c;
+    --ok-bg: #16301f;
+    --warn: #f2c46b;
+    --warn-bg: #33290f;
+    --bad: #ff9497;
+    --bad-bg: #3b1a1c;
+    --series: #338ced;  /* slot 1, dark step */
+    --shadow: rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121418;
+  --surface: #1c1f26;
+  --text: #e6e9ef;
+  --muted: #a7afbd;
+  --border: #363c48;
+  --accent: #79b0ff;
+  --accent-text: #0d1b33;
+  --ok: #6fd49c;
+  --ok-bg: #16301f;
+  --warn: #f2c46b;
+  --warn-bg: #33290f;
+  --bad: #ff9497;
+  --bad-bg: #3b1a1c;
+  --series: #338ced;
+  --shadow: rgba(0, 0, 0, 0.5);
 }
 
 * { box-sizing: border-box; }
@@ -40,7 +85,7 @@ code { background: var(--bg); padding: 1px 4px; border-radius: 4px; }
 .topbar .admin-link { color: var(--muted); }
 .who { margin-left: auto; color: var(--muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .who button { padding: 4px 10px; }
-/* Sign-in page: one narrow column with stacked fields. */
+/* No-access page: one narrow column. */
 .gate { max-width: 420px; margin: 40px auto 0; }
 main { flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 24px; }
 .footer { padding: 16px 24px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); background: var(--surface); }
@@ -65,7 +110,7 @@ label.inline input { width: 5.5em; }
 input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
 textarea { min-height: 80px; }
 fieldset { border: 1px solid var(--border); border-radius: var(--radius); }
-button { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+button { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
 button:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 button:disabled { opacity: 0.6; cursor: default; }
@@ -111,15 +156,15 @@ td.actions button { margin: 0 4px 4px 0; }
 .chart .grid { stroke: var(--border); stroke-width: 1; }
 .chart .axis { fill: var(--muted); font-size: 12px; }
 .chart .axis.label { fill: var(--text); font-size: 13px; }
-.chart .series-line { fill: none; stroke: #257de0; stroke-width: 2; stroke-linejoin: round; }
-.chart .series-dot { fill: #257de0; stroke: var(--surface); stroke-width: 2; }
-.chart .series-bar { fill: #257de0; }
+.chart .series-line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; }
+.chart .series-dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; }
+.chart .series-bar { fill: var(--series); }
 .chart .target-mark { stroke: var(--text); stroke-width: 2; }
 .chart .crosshair { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .chart .hit { fill: transparent; outline: none; }
-.chart .hit:focus-visible { fill: rgba(37, 125, 224, 0.08); }
+.chart .hit:focus-visible { fill: color-mix(in srgb, var(--series) 12%, transparent); }
 .tooltip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); background: var(--surface); border: 1px solid var(--border);
-  border-radius: 6px; padding: 6px 10px; font-size: 0.85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); pointer-events: none; white-space: nowrap; }
+  border-radius: 6px; padding: 6px 10px; font-size: 0.85rem; box-shadow: 0 2px 8px var(--shadow); pointer-events: none; white-space: nowrap; }
 /* Stall notice on the Workout page. */
 .stall { border-top: 1px solid var(--border); margin-top: 10px; }
 .stall h3 { margin-top: 10px; }
@@ -139,3 +184,7 @@ ul.plain li { align-items: center; justify-content: space-between; }
 .review-panel { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 .review-panel .grow { flex: 1; min-width: 280px; }
 .review-panel ul { margin: 4px 0 12px; }
+
+/* ---------- Theme picker (footer) ---------- */
+.footer .theme-picker { display: inline-flex; margin-left: 12px; font-weight: 400; }
+.footer .theme-picker select { padding: 2px 6px; font-size: 0.85rem; }

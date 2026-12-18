@@ -11,7 +11,8 @@ namespace EvidenceFit.Infrastructure.Seed;
 ///         <see cref="Claim.ParameterNotes"/> as an operational choice within what the sources support.</item>
 ///   <item>Each citation names where the support is (<see cref="ClaimCitation.Locator"/>).</item>
 /// </list>
-/// Claims with ParameterNotes are the ones a reviewer should look at first; the admin page lists them.
+/// Claims with ParameterNotes rest on operational choices; the Developer page lists them first, for a development
+/// session to revisit (no human reviews them, ADR-019).
 /// </summary>
 public static class SeedClaims
 {

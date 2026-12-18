@@ -63,7 +63,7 @@ All 15 seed PMIDs, titles, journals and years were checked against PubMed esumma
 
 ## Review list: claims with operational numbers
 
-These claims contain numbers the sources support in direction or range but don't state exactly. Each one's `ParameterNotes` explains the choice. A reviewer should confirm them, or set a claim to `Draft`; the app then gives no answer for that piece of advice.
+These claims contain numbers the sources support in direction or range but don't state exactly. Each one's `ParameterNotes` explains the choice. No human reviews them (ADR-019); they are listed so a development session revisits them first. Setting a claim to `Draft` makes the app give no answer for that piece of advice.
 
 | Claim | Operational choice |
 |---|---|

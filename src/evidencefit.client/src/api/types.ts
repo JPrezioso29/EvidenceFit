@@ -235,7 +235,7 @@ export interface LicenseIndex {
 
 export interface UserProfile {
   id: string;
-  /** The account that owns this profile. */
+  /** Always "local": there are no accounts (ADR-022). */
   ownerId: string;
   displayName: string;
   sex: Sex;

@@ -12,6 +12,7 @@ import SourcesPage from './pages/SourcesPage';
 import AdminPage from './pages/AdminPage';
 import AccountPage from './pages/AccountPage';
 import LicensesPage from './pages/LicensesPage';
+import { ThemePicker } from './theme';
 
 /**
  * App shell: navigation plus routes. Pages that need a profile send the user to /profile until one exists. The
@@ -63,6 +64,7 @@ export default function App() {
         Every recommendation cites the peer-reviewed sources behind it. Where no trusted source supports advice, the app
         says so instead of guessing. The evidence summaries were written by an AI (Claude) from the cited PubMed abstracts and are not reviewed by a human expert. Sources are checked against PubMed daily, and advice based on retracted research is withdrawn automatically. This app is general information, not medical advice.
         {' '}<NavLink to="/licenses">Open-source licences</NavLink>
+        <ThemePicker />
       </footer>
     </div>
   );

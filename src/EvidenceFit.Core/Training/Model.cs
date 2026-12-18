@@ -29,9 +29,9 @@ public sealed class UserProfile
     public string Id { get; set; } = Ids.New();
 
     /// <summary>
-    /// The account (sign-in) that owns this profile. Only that account can read or change the profile or any
-    /// data under it; the API enforces this in one place (ProfileOwnershipFilter). Profiles created before
-    /// sign-in existed have an empty owner and are unreachable, which is the safe default.
+    /// Who owns this profile. There are no accounts (ADR-022): every profile in a data file belongs to
+    /// <c>LocalOwner.Id</c> ("local"). The API still checks ownership in one place (ProfileOwnershipFilter), so a
+    /// profile with any other owner, for example an empty one, is unreachable, which is the safe default.
     /// </summary>
     public string OwnerId { get; set; } = "";
     public string DisplayName { get; set; } = "";
