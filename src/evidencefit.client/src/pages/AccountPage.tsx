@@ -1,3 +1,4 @@
+import { applySavedTheme } from '../theme';
 import { useRef, useState, type FormEvent } from 'react';
 import { api } from '../api/client';
 import { ErrorBox } from '../components/Evidence';
@@ -40,7 +41,7 @@ export default function AccountPage() {
 }
 
 function RestoreBackup({ onRestored }: { onRestored: () => void }) {
-  const { select } = useProfile();
+  const { reloadSettings } = useProfile();
   const fileInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<unknown>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -54,7 +55,9 @@ function RestoreBackup({ onRestored }: { onRestored: () => void }) {
     setMessage(null);
     try {
       const result = await api.account.restore(file);
-      select(null);
+      // The restored file has its own settings (active profile, theme, bar weight): use them.
+      reloadSettings();
+      void applySavedTheme();
       setMessage(`Restored ${result.profiles} profile(s) and ${result.workouts} workout(s).`);
       onRestored();
     } catch (err) {

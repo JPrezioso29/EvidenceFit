@@ -1,4 +1,4 @@
-import type { AccountView, AdjustmentInput, ProgressView, AdjustmentOutcome, AdjustmentRequest, ClaimWithStatus, Exercise, GuidanceView, ImportResult, LoggedWorkoutView, NextWorkoutView, PlanView, ProfileInput, RuleInput, Source, SourceRule, SourceWithTrust, UserProfile, VerificationReport, WorkoutInput, WorkoutLog, Claim, ClaimInput, ClaimRevision, EvidenceType, LocalDataInfo, LicenseIndex } from './types';
+import type { AccountView, AdjustmentInput, ProgressView, AdjustmentOutcome, AdjustmentRequest, ClaimWithStatus, Exercise, GuidanceView, ImportResult, LoggedWorkoutView, NextWorkoutView, PlanView, ProfileInput, RuleInput, Source, SourceRule, SourceWithTrust, UserProfile, VerificationReport, WorkoutInput, WorkoutLog, Claim, ClaimInput, ClaimRevision, EvidenceType, LocalDataInfo, LicenseIndex, AppSettings, SettingsPatch, WorkoutDraft } from './types';
 
 /** Error with the API's problem details already turned into one readable message. */
 export class ApiError extends Error {
@@ -70,6 +70,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
 const get = <T>(p: string) => request<T>('GET', p);
 const post = <T>(p: string, b?: unknown) => request<T>('POST', p, b ?? {});
 const put = <T>(p: string, b: unknown) => request<T>('PUT', p, b);
+const patch = <T>(p: string, b: unknown) => request<T>('PATCH', p, b);
 const del = (p: string) => request<void>('DELETE', p);
 const must = <T>(v: T | null): T => {
   if (v === null) throw new ApiError(500, 'The server returned no data.');
@@ -82,6 +83,9 @@ export const api = {
     me: () => get<AccountView>('/account/me'),
     // ----- Your data (Controllers/AccountController.cs) -----
     dataInfo: async () => must(await get<LocalDataInfo>('/account/data')),
+    /** Settings kept in the data file (settings.ts). */
+    settings: async () => must(await get<AppSettings>('/account/settings')),
+    updateSettings: async (s: SettingsPatch) => must(await patch<AppSettings>('/account/settings', s)),
     /** Same-origin link to a complete backup file. */
     backupUrl: '/api/account/backup',
     /** Replaces all data on this device with a backup or a former website export. Not JSON, so it skips request(). */
@@ -129,6 +133,10 @@ export const api = {
     next: (u: string, day?: number) => get<NextWorkoutView>(`/profiles/${u}/workouts/next${day === undefined ? '' : `?day=${day}`}`),
     log: async (u: string, w: WorkoutInput) => must(await post<LoggedWorkoutView>(`/profiles/${u}/workouts`, w)),
     history: async (u: string) => must(await get<WorkoutLog[]>(`/profiles/${u}/workouts?limit=50`)),
+    /** Sets entered but not saved yet, or null. */
+    draft: (u: string) => get<WorkoutDraft>(`/profiles/${u}/workouts/draft`),
+    saveDraft: (u: string, d: WorkoutDraft) => put<void>(`/profiles/${u}/workouts/draft`, d),
+    discardDraft: (u: string) => del(`/profiles/${u}/workouts/draft`),
     progress: async (u: string, weeks = 12) => must(await get<ProgressView>(`/profiles/${u}/workouts/progress?weeks=${weeks}`)),
   },
   guidance: {

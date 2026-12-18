@@ -7,7 +7,9 @@ import { useLoad, useProfile } from '../profile';
 import { toDisplay, toKg, unitLabel } from '../units';
 import { PlateLine } from '../workout/PlateLine';
 import { RestTimerBar } from '../workout/RestTimerBar';
-import { readBarWeight, saveBarWeight } from '../workout/plates';
+import { barWeightFrom, DEFAULT_BAR, isSavableBar } from '../workout/plates';
+import { mergeDraft } from '../workout/draft';
+import { loadSettings, saveSettings } from '../settings';
 import { startRest, type RestState } from '../workout/restTimer';
 
 interface SetRow { weight: string; reps: string; rir: string }
@@ -26,7 +28,8 @@ const RIR_OPTIONS = [
  * The training loop: shows today's session with loads adjusted from your last log, lets you record every set
  * (weight, reps, difficulty as reps in reserve), and then shows how each exercise changes next time.
  * Entering a set's reps starts the rest timer at the exercise's prescribed rest; barbell exercises show the plates
- * per side for each weight (workout/).
+ * per side for each weight (workout/). What is typed is saved to the data file as it is typed (a draft, ADR-025),
+ * so closing the app mid-workout loses nothing; saving the workout replaces the draft.
  */
 export default function WorkoutPage() {
   const { profile } = useProfile();
@@ -40,12 +43,59 @@ export default function WorkoutPage() {
   const [saving, setSaving] = useState(false);
   const [swapping, setSwapping] = useState(false);
   const [rest, setRest] = useState<RestState | null>(null);
-  const [bar, setBar] = useState(() => readBarWeight(units));
-  const changeBar = (w: number) => { setBar(w); saveBarWeight(units, w); };
+  const [bar, setBar] = useState(DEFAULT_BAR[units]);
+  const [restored, setRestored] = useState(false);
+  const draftTimer = useRef<number | undefined>(undefined);
+  const draftSaving = useRef<Promise<unknown>>(Promise.resolve());
+  const barTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    if (next.data) setRows(initialRows(next.data, units));
-  }, [next.data, units]);
+    let current = true;
+    void loadSettings().then((s) => { if (current) setBar(barWeightFrom(s.barWeight, units)); });
+    return () => { current = false; };
+  }, [units]);
+
+  // Fresh rows for the day, with any unsaved entries from earlier put back.
+  useEffect(() => {
+    if (!next.data) return;
+    const workout = next.data;
+    let current = true;
+    void api.workouts.draft(userId).catch(() => null).then((draft) => {
+      if (!current) return;
+      const merged = mergeDraft(initialRows(workout, units), workout.dayIndex, draft);
+      setRows(merged.rows);
+      setRestored(merged.restored);
+    });
+    return () => { current = false; };
+  }, [next.data, units, userId]);
+
+  // Sends the entries shortly after the last keystroke; leaving the page sends any that are waiting.
+  const pendingDraft = useRef<(() => void) | null>(null);
+  const saveDraftSoon = (planId: string, dayIndex: number, sets: Record<string, SetRow[]>) => {
+    window.clearTimeout(draftTimer.current);
+    const send = () => {
+      pendingDraft.current = null;
+      draftSaving.current = api.workouts.saveDraft(userId, { planId, dayIndex, sets }).catch(() => {});
+    };
+    pendingDraft.current = send;
+    draftTimer.current = window.setTimeout(send, 400);
+  };
+  const flushDraft = async () => {
+    window.clearTimeout(draftTimer.current);
+    pendingDraft.current?.();
+    await draftSaving.current;
+  };
+  useEffect(() => {
+    const onHide = () => { window.clearTimeout(draftTimer.current); pendingDraft.current?.(); };
+    window.addEventListener('pagehide', onHide);
+    return () => { window.removeEventListener('pagehide', onHide); onHide(); };
+  }, []);
+
+  const changeBar = (w: number) => {
+    setBar(w);
+    window.clearTimeout(barTimer.current);
+    if (isSavableBar(w, units)) barTimer.current = window.setTimeout(() => void saveSettings({ barWeight: { [units]: w } }).catch(() => {}), 400);
+  };
 
   if (next.loading) return <p>Loading…</p>;
   if (next.error) return <ErrorBox error={next.error} />;
@@ -60,6 +110,7 @@ export default function WorkoutPage() {
     setSwapping(true);
     setError(null);
     try {
+      await flushDraft(); // the new plan reloads the page; the entries come back from the draft
       const outcome = await api.plan.adjust(userId, { type: 'ExcludeExercise', exerciseId: x.exerciseId });
       if (!outcome.plan) throw new Error(outcome.request.outcome ?? 'The plan could not be changed.');
       await next.reload();
@@ -69,8 +120,24 @@ export default function WorkoutPage() {
       setSwapping(false);
     }
   }
+  // Every change to the rows also goes to the draft.
+  const changeRows = (change: (r: Record<string, SetRow[]>) => Record<string, SetRow[]>) => {
+    const changed = change(rows);
+    setRows(changed);
+    saveDraftSoon(workout.planId, workout.dayIndex, changed);
+  };
   const update = (id: string, i: number, field: keyof SetRow, value: string) =>
-    setRows((r) => ({ ...r, [id]: r[id].map((row, j) => (j === i ? { ...row, [field]: value } : row)) }));
+    changeRows((r) => ({ ...r, [id]: r[id].map((row, j) => (j === i ? { ...row, [field]: value } : row)) }));
+
+  async function startOver() {
+    if (!window.confirm('Clear the sets you entered for this workout?')) return;
+    window.clearTimeout(draftTimer.current);
+    pendingDraft.current = null;
+    await draftSaving.current;
+    await api.workouts.discardDraft(userId).catch(() => {});
+    setRows(initialRows(workout, units));
+    setRestored(false);
+  }
 
   async function submit(ev: FormEvent) {
     ev.preventDefault();
@@ -86,6 +153,8 @@ export default function WorkoutPage() {
         }))
         .filter((x) => x.sets.length > 0);
       if (exercises.length === 0) throw new Error('Enter reps for at least one set.');
+      // A draft still on its way must arrive before the workout, which removes it; otherwise it would come back.
+      await flushDraft();
       setResult(await api.workouts.log(userId, { dayIndex: workout.dayIndex, exercises }));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
@@ -125,13 +194,19 @@ export default function WorkoutPage() {
         The app uses this to set the next session's load. Leave a set's reps empty to skip it.
       </p>
 
+      {restored && (
+        <div className="ok card row spread">
+          <span>The sets you entered earlier are back. They are not part of your history until you press Save.</span>
+          <button type="button" onClick={() => void startOver()}>Clear them</button>
+        </div>
+      )}
       <form onSubmit={submit}>
         {workout.exercises.map((x) => (
           <ExerciseCard key={x.exerciseId} x={x} units={units} rows={rows[x.exerciseId] ?? []} onSwap={() => void swap(x)} swapping={swapping}
             bar={bar} onBarChange={changeBar}
             onRest={(seconds) => setRest(startRest(x.exerciseName, seconds, Date.now()))}
             onChange={(i, f, v) => update(x.exerciseId, i, f, v)}
-            onAddSet={() => setRows((r) => ({ ...r, [x.exerciseId]: [...(r[x.exerciseId] ?? []), { ...(r[x.exerciseId]?.at(-1) ?? { weight: '', reps: '', rir: '' }), reps: '', rir: '' }] }))} />
+            onAddSet={() => changeRows((r) => ({ ...r, [x.exerciseId]: [...(r[x.exerciseId] ?? []), { ...(r[x.exerciseId]?.at(-1) ?? { weight: '', reps: '', rir: '' }), reps: '', rir: '' }] }))} />
         ))}
         <ErrorBox error={error} />
         <button className="primary" type="submit" disabled={saving}>Save workout</button>

@@ -359,6 +359,31 @@ export interface ProgressView {
   plannedSetsByMuscle: Partial<Record<Muscle, number>>;
 }
 
+/** Settings kept in the data file (ADR-025). Server: Stores/StoreInterfaces.cs AppSettings. */
+export interface AppSettings {
+  activeProfileId: string | null;
+  theme: 'system' | 'light' | 'dark';
+  /** Plate calculator bar weight per unit system; missing means the usual bar. */
+  barWeight: Partial<Record<UnitSystem, number>>;
+}
+
+/** Only the fields present change. An empty activeProfileId clears it. */
+export interface SettingsPatch {
+  activeProfileId?: string;
+  theme?: AppSettings['theme'];
+  barWeight?: Partial<Record<UnitSystem, number>>;
+}
+
+/** One set row as typed on the workout screen, in the profile's units. */
+export interface WorkoutDraftSet { weight: string; reps: string; rir: string }
+
+/** The workout screen's entries, saved as they are typed and removed when the workout is saved (ADR-025). */
+export interface WorkoutDraft {
+  planId: string;
+  dayIndex: number;
+  sets: Record<string, WorkoutDraftSet[]>;
+}
+
 export interface NextWorkoutView {
   planId: string;
   planVersion: number;

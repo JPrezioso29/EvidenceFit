@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PLATES, platesPerSide } from './plates';
+import { barWeightFrom, isSavableBar, PLATES, platesPerSide } from './plates';
+import { mergeDraft } from './draft';
 import { addTime, formatClock, secondsLeft, startRest } from './restTimer';
 
 describe('platesPerSide', () => {
@@ -40,5 +41,36 @@ describe('rest timer', () => {
     expect(formatClock(95)).toBe('1:35');
     expect(formatClock(5)).toBe('0:05');
     expect(formatClock(0)).toBe('0:00');
+  });
+});
+
+describe('mergeDraft', () => {
+  const fresh = { squat: [{ weight: '60', reps: '', rir: '' }], row: [{ weight: '40', reps: '', rir: '' }] };
+
+  it('puts back the typed sets for the same day and keeps fresh rows for the rest', () => {
+    const draft = { dayIndex: 1, sets: { squat: [{ weight: '62.5', reps: '8', rir: '2' }, { weight: '62.5', reps: '', rir: '' }], gone: [{ weight: '1', reps: '1', rir: '' }] } };
+    const { rows, restored } = mergeDraft(fresh, 1, draft);
+    expect(restored).toBe(true);
+    expect(rows.squat).toHaveLength(2);
+    expect(rows.squat[0].reps).toBe('8');
+    expect(rows.row).toEqual(fresh.row);
+    expect(rows).not.toHaveProperty('gone');
+  });
+
+  it('ignores a draft for another day, or none', () => {
+    const draft = { dayIndex: 0, sets: { squat: [{ weight: '62.5', reps: '8', rir: '' }] } };
+    expect(mergeDraft(fresh, 1, draft)).toEqual({ rows: fresh, restored: false });
+    expect(mergeDraft(fresh, 1, null)).toEqual({ rows: fresh, restored: false });
+  });
+});
+
+describe('bar weight setting', () => {
+  it('uses the saved bar, else the usual one, and saves only sensible weights', () => {
+    expect(barWeightFrom({ Kg: 15 }, 'Kg')).toBe(15);
+    expect(barWeightFrom({}, 'Lb')).toBe(45);
+    expect(isSavableBar(15, 'Kg')).toBe(true);
+    expect(isSavableBar(0, 'Kg')).toBe(false);
+    expect(isSavableBar(150, 'Kg')).toBe(false);
+    expect(isSavableBar(150, 'Lb')).toBe(true);
   });
 });

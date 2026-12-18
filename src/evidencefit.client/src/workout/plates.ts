@@ -36,14 +36,13 @@ export function platesPerSide(total: number, bar: number, plates: number[]): Pla
   return { perSide, shortBy: (side * 2) / 100 };
 }
 
-const BAR_KEY = (units: UnitSystem) => `evidencefit.barWeight.${units}`;
-
-export function readBarWeight(units: UnitSystem): number {
-  const saved = Number(localStorage.getItem(BAR_KEY(units)));
-  return saved > 0 ? saved : DEFAULT_BAR[units];
+/** The bar weight from the settings (settings.ts), or the usual bar. */
+export function barWeightFrom(saved: Partial<Record<UnitSystem, number>>, units: UnitSystem): number {
+  const w = saved[units];
+  return w && w > 0 ? w : DEFAULT_BAR[units];
 }
 
-export function saveBarWeight(units: UnitSystem, weight: number) {
-  if (weight > 0 && weight !== DEFAULT_BAR[units]) localStorage.setItem(BAR_KEY(units), String(weight));
-  else localStorage.removeItem(BAR_KEY(units));
+/** The server accepts 1-100 kg or 1-225 lb; anything else is being typed and is not saved. */
+export function isSavableBar(weight: number, units: UnitSystem): boolean {
+  return weight >= 1 && weight <= (units === 'Kg' ? 100 : 225);
 }

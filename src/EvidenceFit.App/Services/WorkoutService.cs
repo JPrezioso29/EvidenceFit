@@ -47,6 +47,21 @@ public sealed class WorkoutService(IProfileStore profiles, IExerciseStore exerci
         return new(plan.Id, plan.Version, index, day.Name, plan.Days.Count, items);
     }
 
+    /// <summary>The sets entered on the workout screen but not saved yet (ADR-025), or null.</summary>
+    public Task<WorkoutDraft?> DraftAsync(string userId, CancellationToken ct) => workouts.GetDraftAsync(userId, ct);
+
+    public async Task SaveDraftAsync(string userId, WorkoutDraft draft, CancellationToken ct)
+    {
+        if (await profiles.GetAsync(userId, ct) is null) throw new KeyNotFoundException("Profile not found.");
+        if (draft.Sets.Count > 100 || draft.Sets.Values.Any(rows => rows.Count > 50))
+            throw new UserFacingException(400, "Too many sets in one workout.");
+        draft.UserId = userId;
+        draft.SavedAtUtc = DateTime.UtcNow;
+        await workouts.SaveDraftAsync(draft, ct);
+    }
+
+    public Task DeleteDraftAsync(string userId, CancellationToken ct) => workouts.DeleteDraftAsync(userId, ct);
+
     public async Task<LoggedWorkoutView> LogAsync(string userId, WorkoutLog log, CancellationToken ct)
     {
         var profile = await profiles.GetAsync(userId, ct) ?? throw new KeyNotFoundException("Profile not found.");
@@ -70,6 +85,8 @@ public sealed class WorkoutService(IProfileStore profiles, IExerciseStore exerci
             throw new UserFacingException(400, $"Unknown exercise: {string.Join(", ", unknown)}.");
 
         await workouts.InsertAsync(log, ct);
+        // The entries are now a saved workout, so the unsaved copy kept while typing is no longer needed.
+        await workouts.DeleteDraftAsync(userId, ct);
 
         var ctx = await evidence.LoadContextAsync(userId, ct);
         var inPlan = plan.Days.SelectMany(d => d.Exercises.Select(x => x.ExerciseId)).ToList();

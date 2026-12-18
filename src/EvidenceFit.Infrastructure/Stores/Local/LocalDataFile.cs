@@ -62,6 +62,13 @@ public sealed class PersonalData
     public List<AdjustmentRequest> Adjustments { get; set; } = [];
     /// <summary>The user's own whitelist/blacklist rules (scope User).</summary>
     public List<SourceRule> SourceRules { get; set; } = [];
+    /// <summary>
+    /// Display settings, kept here rather than in the window's browser storage: the installed app gets a new
+    /// address (port) every start, and browser storage is tied to the address, so it would be forgotten.
+    /// </summary>
+    public AppSettings Settings { get; set; } = new();
+    /// <summary>Sets entered on the workout screen but not saved yet, at most one per profile.</summary>
+    public List<WorkoutDraft> WorkoutDrafts { get; set; } = [];
 }
 
 public static class LocalJson

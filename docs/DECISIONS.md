@@ -265,3 +265,18 @@ A GitHub Actions workflow builds and tests everything with MongoDB as a free ser
 5. **Tools.** The owner installs the free MAUI workload, Android SDK and Java through Visual Studio Installer and accepts the Android SDK licence there. Testing is on an emulator on the development PC and on the owner's phone.
 
 **Consequences.** The MongoDB driver still comes along with the Infrastructure library; it is unused on the phone. Splitting it out is possible later if the app's size matters.
+
+## ADR-025: Everything the person changes is saved to the data file as they change it
+
+**Status.** Accepted, 2026-12-18 (owner's request: data should stay from one session to the next without a manual backup).
+
+**Context.** Profiles, plans, workouts, bodyweight, plan changes and source rules were already written to the data file on every change (ADR-020). Three things were not: the active profile, the theme and the plate calculator's bar weight lived in the window's localStorage, and the sets typed on the workout screen lived only in the page until Save. The installed app's window gets a new address (a new port) at every start, and localStorage belongs to an address, so the first three were forgotten each time; closing the app mid-workout lost the typed sets.
+
+**Decision.**
+- The data file gains `settings` (active profile, theme, bar weight per unit system) and `workoutDrafts` (at most one per profile). Both are in every backup and come back with a restore. Older files without them load with the defaults.
+- `GET`/`PATCH /api/account/settings`: a change sends only the fields that change; the server checks them (theme name, bar 1-100 kg or 1-225 lb, an unknown profile id is not kept) and saves at once.
+- `GET`/`PUT`/`DELETE /api/profiles/{id}/workouts/draft`: the workout screen sends its rows 0.4 s after the last change and when the page is left. Opening the screen for the same day puts them back with a note and a "Clear them" button. Saving the workout removes the draft in the same request, so it cannot come back; the screen first waits for any draft still on its way.
+- A draft is not history. Values are stored as typed (text, display units) and never used for load progression until Save turns them into a workout.
+- localStorage keeps only a copy of the theme, to paint the first frame in the right colours before the settings arrive.
+
+**Consequences.** Nothing a person enters needs a manual backup to survive a restart; the daily automatic copies (ADR-020) still protect against a damaged file, and the manual backup remains for moving to another computer. Deleting a profile also removes its draft and, if it was the active profile, forgets it.

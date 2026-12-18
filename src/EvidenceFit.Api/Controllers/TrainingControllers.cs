@@ -2,6 +2,7 @@ using EvidenceFit.App.Services;
 using EvidenceFit.Api.Contracts;
 using EvidenceFit.Api.Services;
 using EvidenceFit.Core.Training;
+using EvidenceFit.Infrastructure.Stores;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EvidenceFit.Api.Controllers;
@@ -67,6 +68,26 @@ public sealed class WorkoutsController(WorkoutService workouts) : ControllerBase
                 Sets = e.Sets.Select(s => new SetLog { WeightKg = s.WeightKg, Reps = s.Reps, Rir = s.Rir }).ToList(),
             }).ToList(),
         }, ct);
+
+    /// <summary>Sets entered but not saved yet (ADR-025); 204 when there are none.</summary>
+    [HttpGet("draft")]
+    public async Task<ActionResult<WorkoutDraft>> Draft(string userId, CancellationToken ct) =>
+        await workouts.DraftAsync(userId, ct) is { } draft ? draft : NoContent();
+
+    /// <summary>Saves the workout screen's entries as they are typed, so closing the app loses nothing.</summary>
+    [HttpPut("draft")]
+    public async Task<IActionResult> SaveDraft(string userId, WorkoutDraft draft, CancellationToken ct)
+    {
+        await workouts.SaveDraftAsync(userId, draft, ct);
+        return NoContent();
+    }
+
+    [HttpDelete("draft")]
+    public async Task<IActionResult> DeleteDraft(string userId, CancellationToken ct)
+    {
+        await workouts.DeleteDraftAsync(userId, ct);
+        return NoContent();
+    }
 
     [HttpGet]
     public Task<List<WorkoutLog>> History(string userId, [FromQuery] int limit = 20, CancellationToken ct = default) =>

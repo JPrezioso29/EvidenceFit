@@ -1,5 +1,6 @@
 using System.Text.Json;
 using EvidenceFit.Api.Access;
+using EvidenceFit.Infrastructure.Stores;
 using EvidenceFit.Infrastructure.Stores.Local;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +15,9 @@ public sealed record LocalDataInfo(string DataFile, string BackupFolder, DateTim
 /// <param name="IsAdmin">True in the developer's workbench: shows the Developer page.</param>
 /// <param name="IsDesktopApp">True in the installed app's window, which has no address bar: links open in the browser.</param>
 public sealed record AccountView(string Id, bool IsAdmin, bool IsDesktopApp);
+
+/// <summary>A change to the settings: only the fields present are changed. An empty ActiveProfileId clears it.</summary>
+public sealed record SettingsInput(string? ActiveProfileId, string? Theme, Dictionary<string, double>? BarWeight);
 
 /// <summary>
 /// The person's data on this device: where it is, backup, and restore. The same in both hosts; there is nothing
@@ -37,6 +41,35 @@ public sealed class AccountController(LocalDataFile data, HostMode host) : Contr
         // A record, not a tuple: reads return JSON copies, and a tuple's values are fields, which JSON skips.
         return await data.ReadAsync(d => new LocalDataInfo(data.FilePath, data.BackupDirectory,
             d.Profiles.Count == 0 ? null : d.SavedAtUtc, d.Profiles.Count), ct);
+    }
+
+    /// <summary>The person's settings: active profile, theme, bar weight (ADR-025).</summary>
+    [HttpGet("settings")]
+    public Task<AppSettings> Settings(CancellationToken ct) => data.ReadAsync(d => d.Settings, ct);
+
+    /// <summary>
+    /// Changes the settings that are present in the request and keeps the rest, then saves at once. An unknown
+    /// profile id or theme, or a bar weight outside 1-100 kg (1-225 lb), is refused.
+    /// </summary>
+    [HttpPatch("settings")]
+    public async Task<ActionResult<AppSettings>> UpdateSettings(SettingsInput input, CancellationToken ct)
+    {
+        if (input.Theme is not null and not ("system" or "light" or "dark"))
+            return ValidationProblem(detail: "Theme must be system, light or dark.");
+        foreach (var (units, weight) in input.BarWeight ?? [])
+        {
+            var max = units switch { "Kg" => 100.0, "Lb" => 225.0, _ => double.NaN };
+            if (double.IsNaN(max) || weight < 1 || weight > max)
+                return ValidationProblem(detail: "Bar weight must be 1-100 kg or 1-225 lb.");
+        }
+        return await data.WriteAsync(d =>
+        {
+            if (input.ActiveProfileId is { } id)
+                d.Settings.ActiveProfileId = id == "" || d.Profiles.All(p => p.Id != id) ? null : id;
+            if (input.Theme is { } theme) d.Settings.Theme = theme;
+            foreach (var (units, weight) in input.BarWeight ?? []) d.Settings.BarWeight[units] = weight;
+            return d.Settings;
+        }, ct);
     }
 
     /// <summary>Downloads a complete backup: the data file itself. Restoring it brings everything back.</summary>

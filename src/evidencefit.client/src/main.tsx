@@ -5,11 +5,12 @@ import App from './App';
 import { AuthProvider, useAuth } from './auth';
 import { ProfileProvider } from './profile';
 import LicensesPage from './pages/LicensesPage';
-import { applyTheme, readTheme } from './theme';
+import { applySavedTheme, applyTheme, readTheme } from './theme';
 import './styles.css';
 
 // Before the first render, so a dark-theme user never sees a light flash.
-applyTheme(readTheme());
+applyTheme(readTheme()); // the copy from last time, so the first frame has the right colours
+void applySavedTheme(); // then the setting from the data file
 
 /**
  * There is no sign-in (ADR-022). The app shows nothing but an explanation only when the server refused this page:
@@ -23,7 +24,7 @@ function Gate() {
   if (!account && window.location.pathname === '/licenses') return <div className="app"><main><LicensesPage /></main></div>;
   if (!account) return <div className="app"><main><NoAccess /></main></div>;
   return (
-    <ProfileProvider key={account.id} accountId={account.id}>
+    <ProfileProvider key={account.id}>
       <App />
     </ProfileProvider>
   );

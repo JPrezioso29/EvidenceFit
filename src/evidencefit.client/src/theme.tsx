@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { loadSettings, saveSettings } from './settings';
 
 /**
  * Light or dark colours (styles.css holds both sets). "system" follows the operating system's setting, live.
- * The choice is a display preference only, so it stays in this window's localStorage like the active profile,
- * not in the data file: losing it costs nothing.
+ * The choice is a setting in the data file (settings.ts), so it is kept from one start to the next. This
+ * window's localStorage holds a copy only to paint the first frame in the right colours before the settings
+ * arrive.
  */
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
@@ -20,13 +22,31 @@ export function applyTheme(choice: ThemeChoice) {
   else document.documentElement.setAttribute('data-theme', choice);
 }
 
+function cacheTheme(choice: ThemeChoice) {
+  if (choice === 'system') localStorage.removeItem(STORAGE_KEY);
+  else localStorage.setItem(STORAGE_KEY, choice);
+}
+
+/** Applies the saved theme once the settings are read (main.tsx calls this at start). */
+export async function applySavedTheme() {
+  const { theme } = await loadSettings();
+  cacheTheme(theme);
+  applyTheme(theme);
+  return theme;
+}
+
 export function useTheme(): [ThemeChoice, (choice: ThemeChoice) => void] {
   const [choice, setChoice] = useState(readTheme);
+  useEffect(() => {
+    let current = true;
+    void applySavedTheme().then((t) => { if (current) setChoice(t); });
+    return () => { current = false; };
+  }, []);
   const set = (next: ThemeChoice) => {
-    if (next === 'system') localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, next);
+    cacheTheme(next);
     applyTheme(next);
     setChoice(next);
+    void saveSettings({ theme: next }).catch(() => {});
   };
   return [choice, set];
 }

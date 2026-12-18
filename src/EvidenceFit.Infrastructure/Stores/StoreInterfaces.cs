@@ -67,6 +67,44 @@ public interface IWorkoutStore
     Task<List<ExerciseSession>> RecentSessionsForExerciseAsync(string userId, string exerciseId, int limit, CancellationToken ct = default);
     /// <summary>Every workout of a profile since a date, oldest first.</summary>
     Task<List<WorkoutLog>> SinceAsync(string userId, DateTime sinceUtc, CancellationToken ct = default);
+    /// <summary>The sets entered but not yet saved as a workout, if any.</summary>
+    Task<WorkoutDraft?> GetDraftAsync(string userId, CancellationToken ct = default);
+    /// <summary>Replaces the profile's draft.</summary>
+    Task SaveDraftAsync(WorkoutDraft draft, CancellationToken ct = default);
+    Task DeleteDraftAsync(string userId, CancellationToken ct = default);
+}
+
+/// <summary>Settings that belong to the person, not to one profile. Stored in the data file (ADR-025).</summary>
+public sealed class AppSettings
+{
+    /// <summary>The profile shown when the app opens.</summary>
+    public string? ActiveProfileId { get; set; }
+    /// <summary>"system", "light" or "dark".</summary>
+    public string Theme { get; set; } = "system";
+    /// <summary>Bar weight for the plate calculator per unit system ("Kg", "Lb"); missing means the usual bar.</summary>
+    public Dictionary<string, double> BarWeight { get; set; } = [];
+}
+
+/// <summary>
+/// The workout screen's unsaved entries, saved as the person types so closing the app mid-workout loses nothing
+/// (ADR-025). Values are kept exactly as typed, in the profile's display units; they become a workout only when
+/// the person presses Save.
+/// </summary>
+public sealed class WorkoutDraft
+{
+    public string UserId { get; set; } = "";
+    public string PlanId { get; set; } = "";
+    public int DayIndex { get; set; }
+    /// <summary>Exercise id to its set rows.</summary>
+    public Dictionary<string, List<DraftSet>> Sets { get; set; } = [];
+    public DateTime SavedAtUtc { get; set; }
+}
+
+public sealed class DraftSet
+{
+    public string Weight { get; set; } = "";
+    public string Reps { get; set; } = "";
+    public string Rir { get; set; } = "";
 }
 
 public interface IBodyweightStore

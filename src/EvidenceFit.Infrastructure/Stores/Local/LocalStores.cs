@@ -233,6 +233,19 @@ public sealed class LocalWorkoutStore(LocalDataFile data) : IWorkoutStore
 
     public Task<List<WorkoutLog>> SinceAsync(string userId, DateTime sinceUtc, CancellationToken ct = default) =>
         data.ReadAsync(d => d.Workouts.Where(w => w.UserId == userId && w.PerformedAtUtc >= sinceUtc).OrderBy(w => w.PerformedAtUtc).ToList(), ct);
+
+    public Task<WorkoutDraft?> GetDraftAsync(string userId, CancellationToken ct = default) =>
+        data.ReadAsync(d => d.WorkoutDrafts.FirstOrDefault(x => x.UserId == userId), ct);
+
+    public Task SaveDraftAsync(WorkoutDraft draft, CancellationToken ct = default) =>
+        data.WriteAsync(d =>
+        {
+            d.WorkoutDrafts.RemoveAll(x => x.UserId == draft.UserId);
+            d.WorkoutDrafts.Add(LocalJson.Clone(draft));
+        }, ct);
+
+    public Task DeleteDraftAsync(string userId, CancellationToken ct = default) =>
+        data.WriteAsync(d => d.WorkoutDrafts.RemoveAll(x => x.UserId == userId) > 0, ct);
 }
 
 public sealed class LocalBodyweightStore(LocalDataFile data) : IBodyweightStore
@@ -287,6 +300,8 @@ public sealed class LocalPersonalDataStore(LocalDataFile data) : IPersonalDataSt
             d.Bodyweight.RemoveAll(x => x.UserId == profileId);
             d.Adjustments.RemoveAll(x => x.UserId == profileId);
             d.SourceRules.RemoveAll(x => x.UserId == profileId);
+            d.WorkoutDrafts.RemoveAll(x => x.UserId == profileId);
+            if (d.Settings.ActiveProfileId == profileId) d.Settings.ActiveProfileId = null;
             d.Profiles.RemoveAll(x => x.Id == profileId);
         }, ct);
 }
