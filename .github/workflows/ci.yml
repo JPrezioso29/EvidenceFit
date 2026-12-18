@@ -1,8 +1,8 @@
 # Automated build and test on every push and pull request (docs/DECISIONS.md, ADR-015).
 #
-# Cost: GitHub Actions is free for public repositories. Private repositories on a free plan get a monthly
-# allowance of free minutes; with the default spending limit of $0, GitHub stops the runs rather than charging
-# when it is used up. This workflow uses nothing that costs money: MongoDB runs as a free container.
+# Cost: none. The repository is public, and GitHub Actions is free for public repositories. (A private one on a
+# free plan gets a monthly allowance; with the default $0 spending limit, GitHub stops runs rather than charging.)
+# This workflow uses nothing that costs money: MongoDB runs as a free container.
 #
 # Security: read-only token, no secrets used, and pull requests from forks get no write access. For extra
 # supply-chain safety, pin each action below to a full commit SHA instead of a version tag.
@@ -86,8 +86,8 @@ jobs:
 
   # Builds the desktop app for each system and runs the real program there (docs/DECISIONS.md, ADR-021).
   # This is how the Linux and macOS builds get tested without owning a Mac or a Linux PC.
-  # Cost note: on private repositories, macOS minutes count ten times against the free monthly allowance (Linux
-  # once, Windows twice); with GitHub's default $0 spending limit, runs stop rather than charge. Public: free.
+  # Cost: free while the repository is public. If it were private again, macOS minutes would count ten times
+  # against the free monthly allowance (Linux once, Windows twice), and runs would stop rather than charge.
   desktop:
     needs: build-and-test
     strategy:

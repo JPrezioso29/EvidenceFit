@@ -48,8 +48,9 @@ A release is published by pushing a version tag. GitHub then checks everything a
 
 ## Notes
 
-- **Who can download:** the repository is private, so its releases are visible only to people with access to
-  it. To share the app publicly, the repository (or a separate one for downloads) has to be public.
-- **Cost:** release runs use the same free GitHub Actions minutes as CI (see the cost note in `ci.yml`).
+- **Who can download:** the repository is public (since 2026-12-18, as a portfolio piece), so anyone can see
+  the code and download every release from the Releases page. Treat each release, its notes and the changelog
+  as public writing.
+- **Cost:** none. GitHub Actions is free for public repositories, the macOS builds included.
 - **Signing:** the packages are not code-signed; the notes for 0.1.0 tell people how to open them.
 - **Android:** not part of this workflow yet (ADR-024).

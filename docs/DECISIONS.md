@@ -308,7 +308,7 @@ of the research (ADR-019), the checks are the only thing between the evidence an
 - Downloads stay on GitHub Releases (free). Code signing stays out of scope (owner's decision); the notes explain
   the first-run warning.
 
-**Consequences.** A release is one tag away and cannot skip a check. Releases of the private repository are
-visible only to people with access to it; sharing the app publicly needs a public repository. Release runs use
-the free Actions minutes like CI. Android is not covered yet (ADR-024).
+**Consequences.** A release is one tag away and cannot skip a check. The repository was made public on 2026-12-18
+(owner's decision, as a portfolio piece), so every release is downloadable by anyone and the Actions minutes for
+CI and releases are free. Android is not covered yet (ADR-024).
 

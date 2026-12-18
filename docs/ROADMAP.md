@@ -57,4 +57,4 @@ Done looks like this:
 
 - ~~No password reset exists~~ Settled: accounts were removed (ADR-022).
 - ~~The ownerless profiles E2E Tester and UI Tester are kept~~ Deleted with the other old personal data at the owner's request (2026-12-17).
-- ~~No git repository exists yet~~ The private GitHub repository JPrezioso29/EvidenceFit runs CI on every push (2026-12-17).
+- ~~No git repository exists yet~~ The GitHub repository JPrezioso29/EvidenceFit runs CI on every push (2026-12-17); public since 2026-12-18.
