@@ -355,6 +355,8 @@ licences the phone app must show; how to sign the .apk; and how much of .NET to 
 - **Safe area.** Since .NET 10 a MAUI page on Android is drawn under the status bar. The page keeps the screens
   clear of the system bars and the keyboard (`SafeAreaEdges.All` in `MainPage.cs`); without it the clock sat on
   top of the header on the Android 16 emulator.
+- **Confirm questions.** The screens ask with `window.confirm`. An Android web view without a dialog handler shows
+  nothing and answers "Cancel", so `PageDialogs.cs` shows them as Android dialogs, for every screen at once.
 
 **Consequences.** The Android app runs every screen the desktop app has, except the developer page, offline,
 with the same evidence guarantees, because it runs the same code. A change to what an endpoint does goes in its

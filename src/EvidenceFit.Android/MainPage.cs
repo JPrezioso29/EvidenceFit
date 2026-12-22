@@ -13,6 +13,11 @@ public sealed class MainPage : ContentPage
     {
         _web = new HybridWebView { HybridRoot = "wwwroot", DefaultFile = "index.html" };
         _web.SetInvokeJavaScriptTarget(bridge);
+        _web.HandlerChanged += (_, _) =>
+        {
+            // The page's confirm questions need a dialog handler, or Android answers "Cancel" without showing them.
+            if (_web.Handler?.PlatformView is global::Android.Webkit.WebView web) web.SetWebChromeClient(new PageDialogs());
+        };
         Content = _web;
 
         // Since .NET 10 a MAUI page on Android is drawn edge to edge, under the status bar and the navigation bar.

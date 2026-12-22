@@ -20,6 +20,7 @@ flowchart LR
 |---|---|
 | `src/EvidenceFit.Android/MauiProgram.cs` | Start-up: data folder, evidence bundle, the shared services, the daily PubMed check. |
 | `src/EvidenceFit.Android/MainPage.cs` | The one page: a HybridWebView showing the screens. Android's back button goes back a screen. |
+| `src/EvidenceFit.Android/Platforms/Android/PageDialogs.cs` | Shows the screens' confirm questions as Android dialogs. Without it Android answers "Cancel" and shows nothing. |
 | `src/EvidenceFit.Android/JsBridge.cs` | The C# methods the screens can call: `Request`, `SaveBackup`, `RestoreBackup`. |
 | `src/EvidenceFit.Android/MauiShell.cs` | Opens links in the phone's browser; reads files packaged with the app (licences). |
 | `src/EvidenceFit.App/Bridge/AppRequestRouter.cs` | The phone's stand-in for the desktop API's controllers: same paths, same answers. |
@@ -95,5 +96,6 @@ The usual way is to keep it as an encrypted GitHub Actions secret. This is the o
   (`emulator`, `platform-tools`, `system-images;android-36;google_apis;x86_64`), which asks to accept Google's
   Android SDK licence. It runs with Windows' own hardware acceleration (WHPX). The x64 build of the app is for
   this emulator.
-- Last run (2026-12-22, Android 16 emulator): everything above except restoring a backup and opening a licence
-  text, which were not tried.
+- Last run (2026-12-22, Android 16 emulator): everything above, including restoring a backup after an
+  uninstall, refusing a file that is not a backup, deleting a profile and clearing entered sets. Not tried: a real
+  phone, and replacing a stalled exercise (it needs several logged workouts).
