@@ -42,7 +42,7 @@ Exercise: run `dotnet test` and read `ProgressionEngineTests`. Each test name is
 | `Infrastructure/PubMed/SourceIngestionService.cs` | Import leaves sources untrusted; verification keeps statuses on network errors. |
 | `Infrastructure/Seed/*.cs` | The verified starting evidence. `SeedClaims` shows how to write a claim. |
 
-### Storage and the two hosts (10 min)
+### Storage and the three hosts (15 min)
 
 | File | Look for |
 |---|---|
@@ -54,6 +54,10 @@ Exercise: run `dotnet test` and read `ProgressionEngineTests`. Each test name is
 | `Api/EvidenceFitApp.cs` | Every difference between the developer's workbench and the installed app, in one file. |
 | `Api/Access/AccessSetup.cs` | Who may call the API with no accounts: this computer only, plus the launch secret (app) or the browser's `Sec-Fetch-Site` report (workbench). |
 | `Desktop/Program.cs` | The whole desktop host: start the API, open the window, stop on close. |
+| `App/AppServices.cs` | `AddEvidenceFitWithoutWebServer`: everything the Android app runs, also built by the router tests. |
+| `App/Bridge/AppRequestRouter.cs` | The Android app's API: each route next to the service call its controller makes. |
+| `Android/MauiProgram.cs`, `Android/JsBridge.cs` | The phone host: data folder, evidence bundle, and the three methods the screens call (docs/ANDROID.md). |
+| `tests/EvidenceFit.Api.Tests/RequestRouterTests.cs` | The proof that the phone answers like the desktop app, request by request. |
 
 ## 4. The API (10 min): "how does a request flow?"
 
@@ -65,11 +69,11 @@ Exercise: run `dotnet test` and read `ProgressionEngineTests`. Each test name is
 | `Core/Training/ProgressSummary.cs` | Chart data from logs: arithmetic only, so no citations. |
 | `App/Services/WorkoutService.cs` | The feedback loop: next workout, log, "what changes next time". |
 | `App/Services/PlanService.cs` | `AdjustAsync`: apply, regenerate, save only on success, record the outcome. |
-| `Api/Contracts/Inputs.cs` | Request DTOs, separate from domain types (prevents mass assignment). |
+| `App/Contracts/Inputs.cs` | Request DTOs, separate from domain types (prevents mass assignment). |
 | `Api/Access/ProfileOwnershipFilter.cs` | The single check that a profile in the route exists and belongs to the owner. |
 | `tests/EvidenceFit.Api.Tests/ApiTests.cs` | The access and deletion guarantees, proven through real HTTP and MongoDB. |
 | `Core/Evidence/ClaimReview.cs` | Review schedule (Current, Due, Overdue), `ClaimRevision` (the approval record) and `NewerEvidence`. |
-| `Api/Controllers/AccountController.cs` | "Your data": where it is, backup, restore. |
+| `App/Services/DataService.cs` | "Your data": where it is, settings, backup, restore (called by `AccountController` and the phone). |
 
 ## 5. The UI (15 min): "how is advice shown?"
 

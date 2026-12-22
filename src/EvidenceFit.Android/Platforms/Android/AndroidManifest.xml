@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+	<!--
+	  allowBackup: Android's own device backup may copy the app's private data (the workout data file) to the
+	  person's Google account and restore it on a new phone, at no cost. "Save a backup" in the app is the other way.
+	-->
+	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" android:label="EvidenceFit"></application>
+	<!-- Only for the daily retraction check against PubMed (SourceVerificationWorker) and opening cited papers. -->
+	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+</manifest>

@@ -1,0 +1,251 @@
+{
+  "note": "This is the Android app's list. None of it was modified: the app uses the published packages as they are. The Android libraries come as Microsoft binding packages, each with a third-party notices file holding the bundled library's own licence; those files are included unchanged. None of these packages contains a NOTICE file; whether each Apache-2.0 project's source repository has one is still to be checked (licenses/README.md). The MongoDB driver comes with the shared code but is not used on the phone.",
+  "app": {
+    "name": "EvidenceFit",
+    "license": "Apache-2.0",
+    "copyright": "Copyright 2026 JPrezioso29",
+    "files": [
+      "Apache-2.0.txt",
+      "NOTICE.txt"
+    ]
+  },
+  "components": [
+    {
+      "name": ".NET for Android",
+      "version": "37.2.31 (.NET 11)",
+      "license": "MIT",
+      "copyright": "Copyright (c) .NET Foundation and Contributors",
+      "url": "https://github.com/dotnet/android",
+      "usedFor": "Running the app's C# on Android",
+      "files": [
+        "dotnet-android-LICENSE.txt",
+        "dotnet-android-THIRD-PARTY-NOTICES.txt"
+      ]
+    },
+    {
+      "name": ".NET libraries",
+      "version": "10.0 and 11.0",
+      "license": "MIT",
+      "copyright": "Copyright (c) .NET Foundation and Contributors",
+      "url": "https://github.com/dotnet/runtime",
+      "usedFor": "The app's C# code",
+      "files": [
+        "dotnet-LICENSE.txt",
+        "dotnet-ThirdPartyNotices.txt"
+      ]
+    },
+    {
+      "name": ".NET MAUI (Microsoft.Maui.Controls, Microsoft.Maui.Core)",
+      "version": "11.0.0",
+      "license": "MIT",
+      "copyright": "Copyright (c) .NET Foundation and Contributors",
+      "url": "https://github.com/dotnet/maui",
+      "usedFor": "The phone app's window and the bridge between the screens and C#",
+      "files": [
+        "maui-LICENSE.txt",
+        "maui-THIRD-PARTY-NOTICES.txt"
+      ]
+    },
+    {
+      "name": "AndroidX libraries (86 packages, for example Activity, AppCompat, Core, Fragment, Lifecycle, WebKit) and Material Components for Android",
+      "version": "as bundled by .NET MAUI 11.0.0",
+      "license": "Apache-2.0",
+      "copyright": "Project: The Android Open Source Project and Google (the packages state no copyright line)",
+      "url": "https://developer.android.com/jetpack/androidx",
+      "usedFor": "Android user-interface support used by .NET MAUI",
+      "files": [
+        "androidx-THIRD-PARTY-NOTICES.txt",
+        "android-bindings-LICENSE.md",
+        "Apache-2.0.txt"
+      ]
+    },
+    {
+      "name": "Kotlin standard library",
+      "version": "2.4.0",
+      "license": "Apache-2.0",
+      "copyright": "Project: JetBrains and Kotlin contributors (the package states no copyright line)",
+      "url": "https://github.com/JetBrains/kotlin",
+      "usedFor": "Required by the AndroidX libraries",
+      "files": [
+        "kotlin-stdlib-THIRD-PARTY-NOTICES.txt",
+        "android-bindings-LICENSE.md"
+      ]
+    },
+    {
+      "name": "Gson and kotlinx (coroutines, atomicfu, serialization)",
+      "version": "Gson 2.14.0; kotlinx 0.33.0 and 1.11.0",
+      "license": "Apache-2.0",
+      "copyright": "Projects: Google (Gson) and JetBrains (kotlinx) (the packages state no copyright line)",
+      "url": "https://github.com/google/gson",
+      "usedFor": "Required by the AndroidX libraries",
+      "files": [
+        "gson-kotlinx-THIRD-PARTY-NOTICES.txt",
+        "android-bindings-LICENSE.md"
+      ]
+    },
+    {
+      "name": "Glide",
+      "version": "5.0.7",
+      "license": "BSD-2-Clause, with parts under Apache-2.0",
+      "copyright": "Project: Glide by Bump Technologies and Google (see the notices file)",
+      "url": "https://github.com/bumptech/glide",
+      "usedFor": "Image loading inside .NET MAUI",
+      "files": [
+        "glide-THIRD-PARTY-NOTICES.txt",
+        "android-bindings-LICENSE.md"
+      ]
+    },
+    {
+      "name": "Tink (Android)",
+      "version": "1.22.0",
+      "license": "Apache-2.0",
+      "copyright": "Project: Google (the package states no copyright line)",
+      "url": "https://github.com/tink-crypto/tink-java",
+      "usedFor": "Required by AndroidX Security",
+      "files": [
+        "tink-THIRD-PARTY-NOTICES.txt",
+        "android-bindings-LICENSE.md"
+      ]
+    },
+    {
+      "name": "Error Prone annotations",
+      "version": "2.50.0",
+      "license": "Apache-2.0",
+      "copyright": "Project: Google (the package states no copyright line)",
+      "url": "https://github.com/google/error-prone",
+      "usedFor": "Annotations required by the libraries above",
+      "files": [
+        "errorprone-THIRD-PARTY-NOTICES.txt",
+        "android-bindings-LICENSE.md"
+      ]
+    },
+    {
+      "name": "JSpecify",
+      "version": "1.0.0",
+      "license": "Apache-2.0",
+      "copyright": "Project: The JSpecify Authors (the package states no copyright line)",
+      "url": "https://github.com/jspecify/jspecify",
+      "usedFor": "Annotations required by the libraries above",
+      "files": [
+        "jspecify-THIRD-PARTY-NOTICES.txt",
+        "android-bindings-LICENSE.md"
+      ]
+    },
+    {
+      "name": "JetBrains Java Annotations",
+      "version": "26.1.0",
+      "license": "Apache-2.0",
+      "copyright": "Project: JetBrains (the package states no copyright line)",
+      "url": "https://github.com/JetBrains/java-annotations",
+      "usedFor": "Annotations required by the libraries above",
+      "files": [
+        "jetbrains-annotations-THIRD-PARTY-NOTICES.txt",
+        "android-bindings-LICENSE.md"
+      ]
+    },
+    {
+      "name": "MongoDB C# Driver (MongoDB.Driver, MongoDB.Bson)",
+      "version": "3.14.1",
+      "license": "Apache-2.0",
+      "copyright": "Copyright 2010-present MongoDB Inc.",
+      "url": "https://github.com/mongodb/mongo-csharp-driver",
+      "usedFor": "Shared code with the website (not used for storage in the app)",
+      "files": [
+        "MongoDB.Driver-LICENSE.txt",
+        "MongoDB.Driver-THIRD-PARTY-NOTICES.txt"
+      ]
+    },
+    {
+      "name": "DnsClient.NET",
+      "version": "1.6.1",
+      "license": "Apache-2.0",
+      "copyright": "Copyright (c) 2021 Michael Conrad",
+      "url": "https://github.com/MichaCo/DnsClient.NET",
+      "usedFor": "Part of the MongoDB driver",
+      "files": [
+        "DnsClient-LICENSE.txt",
+        "DnsClient-THIRD-PARTY-NOTICES.txt"
+      ]
+    },
+    {
+      "name": "SharpCompress",
+      "version": "0.48.1",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2014 Adam Hathcock",
+      "url": "https://github.com/adamhathcock/sharpcompress",
+      "usedFor": "Part of the MongoDB driver",
+      "files": [
+        "SharpCompress-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "Snappier",
+      "version": "1.3.1",
+      "license": "BSD-3-Clause",
+      "copyright": "Copyright 2011-2024, Google, Inc. and Snappier Authors",
+      "url": "https://github.com/brantburnett/Snappier",
+      "usedFor": "Part of the MongoDB driver",
+      "files": [
+        "Snappier-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "ZstdSharp",
+      "version": "0.7.3",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2021 Oleg Stepanischev",
+      "url": "https://github.com/oleg-st/ZstdSharp",
+      "usedFor": "Part of the MongoDB driver",
+      "files": [
+        "ZstdSharp-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "React and React DOM",
+      "version": "19.3.1",
+      "license": "MIT",
+      "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates",
+      "url": "https://github.com/facebook/react",
+      "usedFor": "The screens",
+      "files": [
+        "npm-react-LICENSE.txt",
+        "npm-react-dom-LICENSE.txt",
+        "npm-scheduler-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "React Router",
+      "version": "7.18.7",
+      "license": "MIT",
+      "copyright": "Copyright (c) React Training LLC 2015-2019, Copyright (c) Remix Software Inc. 2020-2021, Copyright (c) Shopify Inc. 2022-2023",
+      "url": "https://github.com/remix-run/react-router",
+      "usedFor": "Moving between screens",
+      "files": [
+        "npm-react-router-LICENSE.txt",
+        "npm-react-router-dom-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "cookie",
+      "version": "1.1.1",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2012-2014 Roman Shtylman, Copyright (c) 2015 Douglas Christopher Wilson",
+      "url": "https://github.com/jshttp/cookie",
+      "usedFor": "Part of React Router",
+      "files": [
+        "npm-cookie-LICENSE.txt"
+      ]
+    },
+    {
+      "name": "set-cookie-parser",
+      "version": "2.7.3",
+      "license": "MIT",
+      "copyright": "Copyright (c) 2015 Nathan Friedly",
+      "url": "https://github.com/nfriedly/set-cookie-parser",
+      "usedFor": "Part of React Router",
+      "files": [
+        "npm-set-cookie-parser-LICENSE.txt"
+      ]
+    }
+  ]
+}

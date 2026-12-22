@@ -1,4 +1,5 @@
-using EvidenceFit.Api.Contracts;
+using EvidenceFit.App.Contracts;
+using EvidenceFit.App.Services;
 using EvidenceFit.Api.Access;
 using EvidenceFit.Core.Training;
 using EvidenceFit.Infrastructure.Stores;
@@ -7,18 +8,16 @@ using Microsoft.AspNetCore.Mvc;
 namespace EvidenceFit.Api.Controllers;
 
 /// <summary>
-/// Training profiles of the signed-in account (one account may keep several, see docs/DECISIONS.md, ADR-011).
-/// The route parameter is named {userId} like every other profile route so <see cref="ProfileOwnershipFilter"/>
-/// checks ownership before these actions run. Editing a profile does not change the active plan; the UI offers
-/// "Regenerate plan" so the user decides when their plan changes.
+/// Training profiles on this device (several are allowed, ADR-011). The route parameter is named {userId} like every
+/// other profile route so <see cref="ProfileOwnershipFilter"/> checks the profile before these actions run.
+/// The logic is in EvidenceFit.App/Services/ProfileService.cs, shared with the Android app.
 /// </summary>
 [ApiController]
 [Route("api/profiles")]
-public sealed class ProfilesController(IProfileStore profiles, IPersonalDataStore personalData) : ControllerBase
+public sealed class ProfilesController(ProfileService profiles) : ControllerBase
 {
     [HttpGet]
-    public async Task<IEnumerable<object>> List(CancellationToken ct) =>
-        (await profiles.ListForOwnerAsync(User.AccountId()!, ct)).Select(p => new { p.Id, p.DisplayName });
+    public Task<List<ProfileSummary>> List(CancellationToken ct) => profiles.ListAsync(User.AccountId()!, ct);
 
     [HttpGet("{userId}")]
     public async Task<ActionResult<UserProfile>> Get(string userId, CancellationToken ct) =>
@@ -27,52 +26,23 @@ public sealed class ProfilesController(IProfileStore profiles, IPersonalDataStor
     [HttpPost]
     public async Task<ActionResult<UserProfile>> Create(ProfileInput input, CancellationToken ct)
     {
-        var profile = new UserProfile { OwnerId = User.AccountId()!, LoadIncrementsKg = UserProfile.DefaultIncrements(input.Units) };
-        if (Apply(profile, input) is { } error) return ValidationProblem(error);
-        await profiles.InsertAsync(profile, ct);
-        return CreatedAtAction(nameof(Get), new { userId = profile.Id }, profile);
+        var (profile, error) = await profiles.CreateAsync(User.AccountId()!, input, ct);
+        return profile is null ? ValidationProblem(error) : CreatedAtAction(nameof(Get), new { userId = profile.Id }, profile);
     }
 
     /// <summary>Permanently deletes this profile and all of its plans, workouts, bodyweight, requests and rules.</summary>
     [HttpDelete("{userId}")]
     public async Task<IActionResult> Delete(string userId, CancellationToken ct)
     {
-        await personalData.DeleteProfileAsync(userId, ct);
+        await profiles.DeleteAsync(userId, ct);
         return NoContent();
     }
 
     [HttpPut("{userId}")]
     public async Task<ActionResult<UserProfile>> Update(string userId, ProfileInput input, CancellationToken ct)
     {
-        var profile = await profiles.GetAsync(userId, ct);
-        if (profile is null) return NotFound();
-        if (Apply(profile, input) is { } error) return ValidationProblem(error);
-        await profiles.ReplaceAsync(profile, ct);
-        return profile;
-    }
-
-    private static string? Apply(UserProfile p, ProfileInput i)
-    {
-        if (i.LoadIncrementsKg is { } inc)
-        {
-            if (inc.Any(kv => !Enum.TryParse<Equipment>(kv.Key, out _) || kv.Value is <= 0 or > 50))
-                return "Load increments must be keyed by equipment name and between 0 and 50 kg.";
-            p.LoadIncrementsKg = new(inc);
-        }
-
-        p.DisplayName = i.DisplayName.Trim();
-        p.Sex = i.Sex;
-        p.BirthYear = i.BirthYear;
-        p.HeightCm = i.HeightCm;
-        p.BodyweightKg = i.BodyweightKg;
-        p.Experience = i.Experience;
-        p.Goal = i.Goal;
-        p.DaysPerWeek = i.DaysPerWeek;
-        p.Units = i.Units;
-        // Bodyweight is always available: everyone can do a push-up without buying anything.
-        p.AvailableEquipment = i.AvailableEquipment.Append(Equipment.Bodyweight).Distinct().ToList();
-        p.MaintenanceCaloriesKcal = i.MaintenanceCaloriesKcal;
-        return null;
+        var (profile, error) = await profiles.UpdateAsync(userId, input, ct);
+        return profile is null ? ValidationProblem(error) : profile;
     }
 }
 

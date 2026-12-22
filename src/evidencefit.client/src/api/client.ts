@@ -27,6 +27,15 @@ interface HybridBridge {
 }
 const bridge = (): HybridBridge | undefined => (window as unknown as { HybridWebView?: HybridBridge }).HybridWebView;
 
+/** True inside the Android app, where there are no downloads, file inputs or new tabs (JsBridge.cs offers others). */
+export const isPhoneApp = (): boolean => bridge() !== undefined;
+
+/** Calls one of JsBridge.cs's public C# methods; each answers with a RawResponse. */
+async function invokeNative(method: string, args: unknown[]): Promise<RawResponse> {
+  const reply = await bridge()!.InvokeDotNet(method, args);
+  return (typeof reply === 'string' ? JSON.parse(reply) : reply) as RawResponse;
+}
+
 /**
  * Sends one request. In a browser, the workbench and the desktop app it is an ordinary same-origin fetch (the
  * installed app's launch cookie is HttpOnly: this code never sees it). On Android there is no web server, so it
@@ -34,11 +43,7 @@ const bridge = (): HybridBridge | undefined => (window as unknown as { HybridWeb
  * JSON body and answers with the same status and body (docs/ROADMAP.md, Android plan).
  */
 async function send(method: string, path: string, body: string | undefined): Promise<RawResponse> {
-  const native = bridge();
-  if (native) {
-    const reply = await native.InvokeDotNet('Request', [method, path, body ?? null]);
-    return (typeof reply === 'string' ? JSON.parse(reply) : reply) as RawResponse;
-  }
+  if (bridge()) return invokeNative('Request', [method, path, body ?? null]);
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const res = await fetch(`/api${path}`, { method, headers, body });
@@ -50,7 +55,17 @@ async function send(method: string, path: string, body: string | undefined): Pro
  * combines the problem title, detail and validation errors, so pages can just show `error.message`.
  */
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T | null> {
-  const res = await send(method, path, body === undefined ? undefined : JSON.stringify(body));
+  return parse<T>(await send(method, path, body === undefined ? undefined : JSON.stringify(body)));
+}
+
+/** A response's JSON, null for 204, or an ApiError. */
+function parse<T>(res: RawResponse): T | null {
+  const text = checked(res);
+  return text === null ? null : (JSON.parse(text) as T);
+}
+
+/** A response's body as text (null for 204), or an ApiError with a readable message. */
+function checked(res: RawResponse): string | null {
   if (res.status === 204) return null;
   if (res.status === 401) window.dispatchEvent(new Event(NO_ACCESS_EVENT));
   if (res.status < 200 || res.status > 299) {
@@ -64,7 +79,7 @@ export async function request<T>(method: string, path: string, body?: unknown): 
     }
     throw new ApiError(res.status, message);
   }
-  return JSON.parse(res.body) as T;
+  return res.body;
 }
 
 const get = <T>(p: string) => request<T>('GET', p);
@@ -86,8 +101,14 @@ export const api = {
     /** Settings kept in the data file (settings.ts). */
     settings: async () => must(await get<AppSettings>('/account/settings')),
     updateSettings: async (s: SettingsPatch) => must(await patch<AppSettings>('/account/settings', s)),
-    /** Same-origin link to a complete backup file. */
+    /** Same-origin link to a complete backup file (browser and desktop app). */
     backupUrl: '/api/account/backup',
+    /** Android app: writes a backup and opens the share sheet, so the person chooses where it goes. */
+    shareBackup: async () => {
+      await parse<void>(await invokeNative('SaveBackup', []));
+    },
+    /** Android app: lets the person pick a backup file and restores it. Null when they cancel the picker. */
+    pickAndRestore: async () => parse<{ profiles: number; workouts: number }>(await invokeNative('RestoreBackup', [])),
     /** Replaces all data on this device with a backup or a former website export. Not JSON, so it skips request(). */
     restore: async (file: File) => {
       const form = new FormData();
@@ -114,6 +135,9 @@ export const api = {
     index: async () => must(await get<LicenseIndex>('/licenses')),
     /** Same-origin link to one licence text. */
     textUrl: (file: string) => `/api/licenses/${encodeURIComponent(file)}`,
+    /** One licence text, for showing inside the page (the Android app has no tabs to open it in). */
+    text: async (file: string) =>
+      checked(await send('GET', `/licenses/${encodeURIComponent(file)}`, undefined)) ?? '',
   },
   profiles: {
     list: async () => must(await get<{ id: string; displayName: string }[]>('/profiles')),

@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Android's resource compiler (aapt2) fails on paths longer than about 260 characters, and its intermediate folders
+    are deep (obj\Debug\net11.0-android\lp\117\jl\res\...). When this project sits in a long folder, put the
+    intermediate files and the finished .apk in a short one under the temp folder instead
+    (%TEMP%\EvidenceFit-android\bin\Release\net11.0-android). They are build output only; deleting them is safe.
+  -->
+  <PropertyGroup Condition="$(MSBuildThisFileDirectory.Length) &gt; 90">
+    <BaseIntermediateOutputPath>$([System.IO.Path]::GetTempPath())EvidenceFit-android\obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$([System.IO.Path]::GetTempPath())EvidenceFit-android\bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

@@ -1,3 +1,4 @@
+using EvidenceFit.App;
 using EvidenceFit.App.Services;
 using System.Text.Json.Serialization;
 using EvidenceFit.Api.Access;
@@ -37,10 +38,8 @@ public static class EvidenceFitApp
         // No accounts: who may call the API, per host (Access/AccessSetup.cs).
         services.AddEvidenceFitAccess(mode);
 
-        // Application services: orchestrate stores (I/O) and Core engines (pure logic) for each feature.
-        services.AddScoped<PlanService>();
-        services.AddScoped<WorkoutService>();
-        services.AddScoped<GuidanceService>();
+        // Application services, the same in every host including the Android app (EvidenceFit.App/AppServices.cs).
+        services.AddEvidenceFitAppServices();
 
         // Re-checks sources against PubMed, so retractions are caught automatically. Runs on the device too.
         services.AddHostedService<SourceVerificationWorker>();

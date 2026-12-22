@@ -1,5 +1,5 @@
 using EvidenceFit.App.Services;
-using EvidenceFit.Api.Contracts;
+using EvidenceFit.App.Contracts;
 using EvidenceFit.Api.Services;
 using EvidenceFit.Core.Training;
 using EvidenceFit.Infrastructure.Stores;

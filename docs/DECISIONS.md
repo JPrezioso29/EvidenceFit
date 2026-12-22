@@ -253,7 +253,7 @@ A GitHub Actions workflow builds and tests everything with MongoDB as a free ser
 
 ## ADR-024: The Android app: MAUI HybridWebView calling the shared logic directly
 
-**Status.** Accepted 2026-12-18; groundwork done, the app itself waits for the Android build tools.
+**Status.** Accepted 2026-12-18; groundwork done then. The app was built on 2026-12-22 (ADR-027).
 
 **Context.** The Windows, macOS and Linux apps run the ASP.NET Core API inside the app and show the React screens in a Photino window (ADR-020). ASP.NET Core does not run on Android, so the phone app cannot host the API the same way.
 
@@ -311,4 +311,53 @@ of the research (ADR-019), the checks are the only thing between the evidence an
 **Consequences.** A release is one tag away and cannot skip a check. The repository was made public on 2026-12-18
 (owner's decision, as a portfolio piece), so every release is downloadable by anyone and the Actions minutes for
 CI and releases are free. Android is not covered yet (ADR-024).
+
+## ADR-027: The Android app is built: one router answers like the API, and tests prove it
+
+**Status.** Accepted, 2026-12-22 (owner's go-ahead after installing the MAUI workload, Android SDK and Java).
+
+**Context.** ADR-024 planned the Android app: the same React screens in a MAUI HybridWebView, calling C# through the
+bridge instead of an HTTP API. Building it raised five questions: where the routing lives and how to keep it in
+step with the desktop API; how backup and restore work without downloads or file inputs; which open-source
+licences the phone app must show; how to sign the .apk; and how much of .NET to ship.
+
+**Decision.**
+- **The controllers' logic moved into shared services** (`EvidenceFit.App/Services`: `ProfileService`,
+  `DataService`, `EvidenceService`, next to the plan, workout and guidance services). The desktop controllers are
+  now one-line calls. The request types moved too (`EvidenceFit.App/Contracts/Inputs.cs`).
+- **`AppRequestRouter` (`EvidenceFit.App/Bridge`) is the phone's API.** It lists each route next to the service
+  call the matching controller makes, and copies the controllers' behaviour around it: attribute validation first
+  (400), then the profile check (404), and the same mapping of errors to problem responses. It lives in the
+  shared library, not the Android project, so the ordinary test suite runs it.
+- **Tests compare the two apps.** `RequestRouterTests` sends every request of a training week (profile, plan,
+  workouts, guidance, evidence, settings) to the desktop API and to the router, and requires the same status
+  codes and the same JSON fields; refusals are compared the same way. Another test reads `client.ts` and fails if
+  any path the screens call has no route on the phone.
+- **Backup and restore use Android's own screens.** A web view cannot download or upload files, so on the phone
+  "Save a backup" opens the share sheet (Files, Drive, email...) and "Restore" opens the file picker
+  (`JsBridge.cs`). The "Your data" page says that uninstalling the app deletes its data. Android's own device backup
+  is left on, so the data file can also follow the person to a new phone at no cost.
+- **Licences: the phone has its own list** (`licenses/android/index.json`): .NET for Android, .NET MAUI, the
+  AndroidX, Material, Kotlin, Gson, Glide and Tink libraries and their annotations, as bundled by MAUI 11. The
+  texts are copied unchanged from the packages into the shared `licenses/texts/`. The licence screen shows a
+  text inside the page on the phone, since there are no tabs. `LicenseInventoryTests` checks both lists.
+- **Build settings.** .NET 11 for the Android project (the installed Android workload), while the shared code
+  stays on .NET 10. 64-bit only (arm64 for phones, x64 for the PC emulator), since the 32-bit types are only on old
+  phones. The release .apk is about 100 MB, most of it the app's .NET code compiled once for each of the two
+  types. No trimming, because the bridge and the shared code use reflection-based JSON; a trimmed (smaller)
+  build is a possible later improvement once tested. When the checkout's folder
+  path is long, build output goes to `%TEMP%\EvidenceFit-android` (Android's resource tool fails on long paths).
+- **The Android project is not in `EvidenceFit.slnx`.** The solution, and the main CI job, keep building on any
+  PC without the Android tools. A separate CI job builds the .apk and keeps it for 14 days.
+- **Signing: not yet decided.** Without a key of our own, each build is signed with a debug key made on the
+  machine that built it. That installs fine, but Android only accepts an update signed with the same key as the
+  installed app. So the .apk is not added to GitHub Releases yet (docs/ANDROID.md, "Signing").
+- **Safe area.** Since .NET 10 a MAUI page on Android is drawn under the status bar. The page keeps the screens
+  clear of the system bars and the keyboard (`SafeAreaEdges.All` in `MainPage.cs`); without it the clock sat on
+  top of the header on the Android 16 emulator.
+
+**Consequences.** The Android app runs every screen the desktop app has, except the developer page, offline,
+with the same evidence guarantees, because it runs the same code. A change to what an endpoint does goes in its
+service, which both apps call; a new endpoint needs a line in the router too, and a test fails until it has one.
+Releasing the .apk waits on the signing decision.
 
