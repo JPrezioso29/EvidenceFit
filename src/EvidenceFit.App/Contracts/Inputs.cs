@@ -2,11 +2,12 @@ using System.ComponentModel.DataAnnotations;
 using EvidenceFit.Core.Evidence;
 using EvidenceFit.Core.Training;
 
-namespace EvidenceFit.Api.Contracts;
+namespace EvidenceFit.App.Contracts;
 
 // Request bodies. They are separate from the domain classes so clients can never set server-owned fields
 // (ids, timestamps, verification status, review status): the "mass assignment" problem.
-// [ApiController] validates the attributes below automatically and returns 400 with details.
+// The attributes below are checked before any service runs: by [ApiController] in the workbench and desktop app
+// (400 with details), and by Bridge/InputValidator.cs in the Android app (the same 400).
 
 public sealed class ProfileInput
 {

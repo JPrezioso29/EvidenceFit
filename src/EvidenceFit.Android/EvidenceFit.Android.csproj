@@ -1,0 +1,90 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Android app (ADR-024). A .NET MAUI app with one page: a HybridWebView showing the same React screens as the
+    desktop app. ASP.NET Core does not run on Android, so instead of fetch the screens call C# through the
+    HybridWebView bridge, and AppRequestRouter (EvidenceFit.App/Bridge) answers exactly as the desktop app's API
+    does. Personal data stays in the app's private storage; evidence ships inside the app; no account, no server.
+
+    Build: npm run build in src/evidencefit.client first, then
+      dotnet build src/EvidenceFit.Android -c Release        (an .apk in bin/Release/net11.0-android)
+    Installing the .apk directly is free (sideloading); the Play Store is not used (ADR-024, point 4).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>EvidenceFit.Android</RootNamespace>
+    <AssemblyName>EvidenceFit</AssemblyName>
+
+    <ApplicationTitle>EvidenceFit</ApplicationTitle>
+    <ApplicationId>io.github.jprezioso29.evidencefit</ApplicationId>
+    <!-- Keep in step with EvidenceFit.Desktop's <Version> (scripts/release-version.sh checks both). -->
+    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <Copyright>Copyright 2026 JPrezioso29</Copyright>
+    <Authors>JPrezioso29</Authors>
+
+    <!-- An .apk people can install directly (the Play Store's .aab is not needed). -->
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- 64-bit phones (ARM: practically every Android phone since 2019) and the PC emulator (x64). Leaving out
+         32-bit halves the download; 32-bit-only phones cannot install it. -->
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- The C# is not trimmed: the bridge and the shared library use reflection-based JSON (ADR-027).
+         Trimming is what ReadyToRun needs, so that is off as well. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun>false</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1F4E79" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1F4E79" BaseSize="128,128" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EvidenceFit.App\EvidenceFit.App.csproj" />
+  </ItemGroup>
+
+  <!-- Packaged with the app, read through FileSystem.OpenAppPackageFileAsync (MauiShell.cs). -->
+  <ItemGroup>
+    <!-- The Android app's own licence list (it bundles MAUI and AndroidX, not Photino); texts are shared. -->
+    <MauiAsset Include="..\..\licenses\android\index.json" LogicalName="licenses\index.json" />
+    <MauiAsset Include="..\..\licenses\Apache-2.0.txt;..\..\licenses\NOTICE.txt" LogicalName="licenses\%(Filename)%(Extension)" />
+    <MauiAsset Include="..\..\licenses\texts\*" LogicalName="licenses\texts\%(Filename)%(Extension)" />
+    <!-- The release's evidence bundle (scripts/export-evidence.ps1). Without it the compiled-in seed evidence is used. -->
+    <MauiAsset Include="..\EvidenceFit.Desktop\evidence.json" Condition="Exists('..\EvidenceFit.Desktop\evidence.json')" LogicalName="evidence.json" />
+  </ItemGroup>
+
+  <!--
+    The built React app becomes the HybridWebView's wwwroot. index.html gets one extra line, the script that defines
+    window.HybridWebView, which the desktop app and browsers must not load. Build the client first (npm run build).
+  -->
+  <Target Name="AddReactApp" BeforeTargets="ProcessMauiAssets">
+    <PropertyGroup>
+      <_ClientDist>$(MSBuildProjectDirectory)\..\evidencefit.client\dist\</_ClientDist>
+      <_AndroidIndex>$(IntermediateOutputPath)wwwroot\index.html</_AndroidIndex>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_ClientDist)index.html')" Text="The React app is not built. Run 'npm run build' in src/evidencefit.client, then build again." />
+    <PropertyGroup>
+      <_IndexHtml>$([System.IO.File]::ReadAllText('$(_ClientDist)index.html'))</_IndexHtml>
+      <_IndexHtml>$(_IndexHtml.Replace('&lt;head&gt;', '&lt;head&gt;&lt;script src="_framework/hybridwebview.js"&gt;&lt;/script&gt;'))</_IndexHtml>
+    </PropertyGroup>
+    <MakeDir Directories="$(IntermediateOutputPath)wwwroot" />
+    <WriteLinesToFile File="$(_AndroidIndex)" Lines="$(_IndexHtml)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <_ClientFiles Include="$(_ClientDist)**\*" Exclude="$(_ClientDist)index.html" />
+      <MauiAsset Include="@(_ClientFiles)" LogicalName="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" />
+      <MauiAsset Include="$(_AndroidIndex)" LogicalName="wwwroot\index.html" />
+    </ItemGroup>
+  </Target>
+
+</Project>

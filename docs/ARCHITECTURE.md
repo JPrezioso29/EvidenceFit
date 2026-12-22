@@ -23,10 +23,11 @@ flowchart LR
 |---|---|---|
 | `EvidenceFit.Core` | Domain model and **pure** logic: no database, no HTTP, no clock except where passed in. Everything here is unit-testable. | nothing |
 | `EvidenceFit.Infrastructure` | Store interfaces. Evidence: MongoDB in the developer's workbench, a bundled file in the installed app. Personal data: always a file on the device (`Stores/Local`). PubMed client and ingestion, seed data. | Core, MongoDB.Driver |
-| `EvidenceFit.App` | The app's logic with no web server: plan, workout and guidance services, the daily PubMed checks. Shared by the API and, later, the Android app (ADR-024). | Core, Infrastructure |
+| `EvidenceFit.App` | The app's logic with no web server: the services behind every screen (profiles, your data, evidence, plan, workout, guidance), the request types, the daily PubMed checks, and `Bridge/AppRequestRouter`, which answers the Android app's requests the way the API's controllers do (ADR-027). | Core, Infrastructure |
 | `EvidenceFit.Api` | HTTP: controllers, request contracts, startup tasks, access rules (`Access/`); the services it calls live in `EvidenceFit.App`. Run on its own it is the developer's workbench (ADR-022). | Core, Infrastructure, App |
-| `EvidenceFit.Desktop` | The installed Windows app: starts the API in local mode on 127.0.0.1 and opens a Photino window on it (ADR-020). | Api, Photino.NET |
-| `evidencefit.client` | React + TypeScript UI. Talks to the API only through `src/api/client.ts`. | the API's JSON |
+| `EvidenceFit.Desktop` | The installed desktop app (Windows, macOS, Linux): starts the API in local mode on 127.0.0.1 and opens a Photino window on it (ADR-020, ADR-021). | Api, Photino.NET |
+| `EvidenceFit.Android` | The Android app: a MAUI HybridWebView showing the same screens, which call `AppRequestRouter` through the bridge instead of HTTP (ADR-024, ADR-027, docs/ANDROID.md). Not in `EvidenceFit.slnx`. | App, .NET MAUI |
+| `evidencefit.client` | React + TypeScript UI. Talks to the app's logic only through `src/api/client.ts`: fetch on the desktop, the HybridWebView bridge on Android. | the API's JSON |
 | `EvidenceFit.Core.Tests` | xUnit tests of Core, using the real seed data from Infrastructure. | Core, Infrastructure |
 
 The rule is that dependencies point inward: Core knows nothing about MongoDB or ASP.NET. That is why the most important code (trust, plans, progression) can be tested in milliseconds without a database.

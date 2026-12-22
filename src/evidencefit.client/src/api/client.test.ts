@@ -49,3 +49,26 @@ describe('request over fetch', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/profiles', expect.objectContaining({ method: 'GET' }));
   });
 });
+
+describe('Android-only calls', () => {
+  it('saves a backup through the share sheet and restores through the file picker', async () => {
+    const { api } = await import('./client');
+    useBridge({ status: 204, body: '' });
+    await api.account.shareBackup();
+    expect(await api.account.pickAndRestore()).toBeNull(); // the person cancelled the picker
+    expect(calls).toEqual([['SaveBackup'], ['RestoreBackup']]);
+  });
+
+  it('reports a file that is not a backup', async () => {
+    const { api } = await import('./client');
+    useBridge({ status: 400, body: '{"title":"This file is not an EvidenceFit backup."}' });
+    await expect(api.account.pickAndRestore()).rejects.toThrow('This file is not an EvidenceFit backup.');
+  });
+
+  it('reads a licence text as text, not JSON', async () => {
+    const { api } = await import('./client');
+    useBridge({ status: 200, body: 'Apache License\nVersion 2.0' });
+    expect(await api.licenses.text('Apache-2.0.txt')).toBe('Apache License\nVersion 2.0');
+    expect(calls).toEqual([['Request', 'GET', '/licenses/Apache-2.0.txt', null]]);
+  });
+});

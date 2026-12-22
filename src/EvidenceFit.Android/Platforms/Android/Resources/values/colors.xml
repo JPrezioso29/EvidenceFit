@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The icon's blue (src/EvidenceFit.Desktop/Assets/evidencefit.png): status bar and splash screen. -->
+    <color name="colorPrimary">#1F4E79</color>
+    <color name="colorPrimaryDark">#163A5B</color>
+    <color name="colorAccent">#1F5FBF</color>
+</resources>

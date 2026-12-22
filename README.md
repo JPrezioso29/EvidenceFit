@@ -81,7 +81,7 @@ dotnet test --filter "Category!=Database"
 
 ## Automated builds
 
-`.github/workflows/ci.yml` builds and tests everything (client type check and tests, the .NET build with warnings as errors, both test projects against a MongoDB container, and a check for known-vulnerable packages) on every push and pull request. It runs once the project is in a GitHub repository. It is free for public repositories; for private ones, a free plan includes a monthly allowance and GitHub's default $0 spending limit stops runs instead of charging.
+`.github/workflows/ci.yml` builds and tests everything (client type check and tests, the .NET build with warnings as errors, both test projects against a MongoDB container, and a check for known-vulnerable packages) on every push and pull request, then builds the desktop app on Windows, macOS and Linux and the Android app. It runs once the project is in a GitHub repository. It is free for public repositories; for private ones, a free plan includes a monthly allowance and GitHub's default $0 spending limit stops runs instead of charging.
 
 ## Documentation
 
@@ -91,6 +91,7 @@ dotnet test --filter "Category!=Database"
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Projects, layers, request flow, data model, API endpoints. |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decision records: why each major choice was made. |
 | [docs/EVIDENCE-POLICY.md](docs/EVIDENCE-POLICY.md) | Trust rules, how to add evidence, and claims whose numbers need review. |
+| [docs/ANDROID.md](docs/ANDROID.md) | The Android app: how it works, building, installing, signing. |
 
 ## Repository layout
 
@@ -99,9 +100,10 @@ EvidenceFit.slnx                 Visual Studio solution
 docker-compose.yml               Local MongoDB
 src/EvidenceFit.Core/            Domain model and pure logic (no I/O): evidence gate, plan, progression, nutrition
 src/EvidenceFit.Infrastructure/  MongoDB, PubMed client, seed data
-src/EvidenceFit.App/            The app's logic without a web server (services, PubMed checks); shared with Android
+src/EvidenceFit.App/             The app's logic without a web server (services, PubMed checks, the phone's router)
 src/EvidenceFit.Api/             ASP.NET Core Web API: controllers, startup tasks, EvidenceFitApp.cs (shared startup)
-src/EvidenceFit.Desktop/         Windows desktop app: Photino window around the API in local mode
+src/EvidenceFit.Desktop/         Desktop app (Windows, macOS, Linux): Photino window around the API in local mode
+src/EvidenceFit.Android/         Android app: MAUI HybridWebView showing the same screens (docs/ANDROID.md)
 src/evidencefit.client/          React + TypeScript UI (Visual Studio .esproj)
 tests/EvidenceFit.Core.Tests/    xUnit tests (including on-device storage and the licence inventory)
 tests/EvidenceFit.Api.Tests/     API tests against MongoDB, and local-mode tests (no database)

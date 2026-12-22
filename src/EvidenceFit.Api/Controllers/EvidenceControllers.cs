@@ -1,4 +1,5 @@
-using EvidenceFit.Api.Contracts;
+using EvidenceFit.App.Contracts;
+using EvidenceFit.App.Services;
 using EvidenceFit.Api.Access;
 using EvidenceFit.Core.Evidence;
 using EvidenceFit.Infrastructure.PubMed;
@@ -8,85 +9,33 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EvidenceFit.Api.Controllers;
 
-public sealed record SourceWithTrust(Source Source, TrustDecision Trust);
-
-/// <param name="Review">Where the claim is in its re-review schedule (ADR-016).</param>
-public sealed record ClaimWithStatus(Claim Claim, bool IsSupported, string? Reason, IReadOnlyList<CitationView> TrustedCitations, IReadOnlyList<ExcludedCitation> ExcludedCitations, ReviewStatus Review);
-
-/// <summary>Shared rule validation for user and developer rules.</summary>
-internal static class Rules
-{
-    public static async Task<(SourceRule? Rule, string? Error)> BuildAsync(RuleInput input, RuleScope scope, string? userId, string createdBy, IEvidenceStore store, CancellationToken ct)
-    {
-        var value = input.Value.Trim();
-        switch (input.Target)
-        {
-            case RuleTarget.Source when await store.GetSourceAsync(value, ct) is null:
-                return (null, "Unknown source id.");
-            case RuleTarget.EvidenceType when !Enum.TryParse<EvidenceType>(value, ignoreCase: true, out _):
-                return (null, $"Evidence type must be one of: {string.Join(", ", Enum.GetNames<EvidenceType>())}.");
-            case RuleTarget.Domain:
-                value = value.ToLowerInvariant().Replace("https://", "").Replace("http://", "").TrimEnd('/');
-                if (value.StartsWith("www.")) value = value[4..];
-                if (value.Contains('/') || !value.Contains('.')) return (null, "Enter a domain such as example.com.");
-                break;
-        }
-
-        return (new SourceRule
-        {
-            Scope = scope,
-            UserId = userId,
-            Target = input.Target,
-            Value = value,
-            Action = input.Action,
-            Reason = input.Reason.Trim(),
-            CreatedBy = createdBy,
-        }, null);
-    }
-}
-
 /// <summary>
-/// The user's view of the evidence base: every source with whether it is trusted FOR THIS USER and why, every
-/// claim with whether it is currently usable, and the user's own whitelist/blacklist rules.
+/// The profile's view of the evidence (sources with trust, claims with status) and the profile's own
+/// whitelist/blacklist rules. The logic is in EvidenceFit.App/Services/EvidenceService.cs, shared with the Android app.
 /// </summary>
 [ApiController]
 [Route("api/profiles/{userId}/evidence")]
-public sealed class EvidenceController(IEvidenceStore store, IProfileStore profiles) : ControllerBase
+public sealed class EvidenceController(EvidenceService evidence) : ControllerBase
 {
     [HttpGet("sources")]
-    public async Task<IEnumerable<SourceWithTrust>> Sources(string userId, CancellationToken ct)
-    {
-        var ctx = await store.LoadContextAsync(userId, ct);
-        return ctx.Sources.OrderBy(s => s.Title).Select(s => new SourceWithTrust(s, ctx.Trust(s)));
-    }
+    public Task<List<SourceWithTrust>> Sources(string userId, CancellationToken ct) => evidence.SourcesAsync(userId, ct);
 
     [HttpGet("claims")]
-    public async Task<IEnumerable<ClaimWithStatus>> Claims(string userId, CancellationToken ct)
-    {
-        var ctx = await store.LoadContextAsync(userId, ct);
-        return ctx.Claims.Where(c => c.Status != ClaimStatus.Retired).OrderBy(c => c.Id).Select(c =>
-        {
-            var check = ctx.Check(c.Id);
-            return new ClaimWithStatus(c, check.IsSupported, check.Reason, check.TrustedCitations, check.ExcludedCitations, ctx.ReviewOf(c));
-        });
-    }
+    public Task<List<ClaimWithStatus>> Claims(string userId, CancellationToken ct) => evidence.ClaimsAsync(userId, ct);
 
     [HttpGet("rules")]
-    public Task<List<SourceRule>> UserRules(string userId, CancellationToken ct) => store.UserRulesAsync(userId, ct);
+    public Task<List<SourceRule>> UserRules(string userId, CancellationToken ct) => evidence.RulesAsync(userId, ct);
 
     [HttpPost("rules")]
     public async Task<ActionResult<SourceRule>> AddRule(string userId, RuleInput input, CancellationToken ct)
     {
-        if (await profiles.GetAsync(userId, ct) is null) return NotFound();
-        var (rule, error) = await Rules.BuildAsync(input, RuleScope.User, userId, $"user:{userId}", store, ct);
-        if (rule is null) return ValidationProblem(error);
-        await store.InsertRuleAsync(rule, ct);
-        return rule;
+        var (rule, error) = await evidence.AddRuleAsync(userId, input, ct);
+        return rule is null ? ValidationProblem(error) : rule;
     }
 
     [HttpDelete("rules/{ruleId}")]
     public async Task<IActionResult> DeleteRule(string userId, string ruleId, CancellationToken ct) =>
-        await store.DeleteRuleAsync(ruleId, RuleScope.User, userId, ct) ? NoContent() : NotFound();
+        await evidence.DeleteRuleAsync(userId, ruleId, ct) ? NoContent() : NotFound();
 }
 
 /// <summary>
@@ -156,7 +105,7 @@ public sealed class AdminController(IEvidenceStore store, SourceIngestionService
     [HttpPost("rules")]
     public async Task<ActionResult<SourceRule>> AddRule(RuleInput input, CancellationToken ct)
     {
-        var (rule, error) = await Rules.BuildAsync(input, RuleScope.Global, null, Developer, store, ct);
+        var (rule, error) = await SourceRules.BuildAsync(input, RuleScope.Global, null, Developer, store, ct);
         if (rule is null) return ValidationProblem(error);
         await store.InsertRuleAsync(rule, ct);
         return rule;

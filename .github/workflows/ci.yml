@@ -78,7 +78,9 @@ jobs:
       - name: Known-vulnerable packages
         run: |
           # Per project: the solution-wide command does not understand the client's .esproj.
+          # The Android app is checked in its own job, which has the Android tools it needs to restore.
           for p in src/*/*.csproj tests/*/*.csproj; do
+            [[ "$p" == *EvidenceFit.Android* ]] && continue
             dotnet list "$p" package --vulnerable --include-transitive 2>&1 | tee -a vulnerable.txt
           done
           ! grep -q -i "has the following vulnerable packages" vulnerable.txt
@@ -141,3 +143,56 @@ jobs:
           name: EvidenceFit-${{ matrix.rid }}
           path: artifacts/desktop/EvidenceFit-*
           retention-days: ${{ inputs.version && 30 || 14 }}
+
+  # Builds the Android app (docs/DECISIONS.md, ADR-027) and keeps the .apk for 14 days, for trying on a phone or
+  # an emulator. Cost: free (Linux runner, public repository). The .apk is signed with a key made fresh on the
+  # runner, so it installs, but a later build cannot update it in place (docs/ANDROID.md, "Signing").
+  android:
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: 21
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/evidencefit.client/package-lock.json
+
+      - name: Android workload (.NET MAUI for Android)
+        run: dotnet workload install maui-android
+
+      - name: Build the screens
+        working-directory: src/evidencefit.client
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build the Android app
+        # The runner image includes the Android SDK (ANDROID_HOME); its licences are accepted on that image.
+        run: dotnet build src/EvidenceFit.Android/EvidenceFit.Android.csproj -c Release -p:AndroidSdkDirectory="$ANDROID_HOME"
+
+      - name: Known-vulnerable packages
+        run: |
+          dotnet list src/EvidenceFit.Android/EvidenceFit.Android.csproj package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
+          ! grep -q -i "has the following vulnerable packages" vulnerable.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          # Not "EvidenceFit-*": releases collect those, and the .apk is not released until it has a stable key.
+          name: android-apk
+          path: src/EvidenceFit.Android/bin/Release/net11.0-android/*-Signed.apk
+          retention-days: 14
