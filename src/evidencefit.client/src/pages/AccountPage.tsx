@@ -13,6 +13,7 @@ import { useLoad, useProfile } from '../profile';
  */
 export default function AccountPage() {
   const info = useLoad(() => api.account.dataInfo(), []);
+  const [restores, setRestores] = useState(0);
   const device = isPhoneApp() ? 'phone' : 'computer';
   return (
     <section>
@@ -36,8 +37,9 @@ export default function AccountPage() {
         </div>
       )}
       <SaveBackup device={device} />
-      <RestoreBackup device={device} onRestored={() => void info.reload()} />
-      <DeleteProfiles />
+      <RestoreBackup device={device} onRestored={() => { setRestores((n) => n + 1); void info.reload(); }} />
+      {/* The key makes the list load again after a restore: the restored file has other profiles. */}
+      <DeleteProfiles key={restores} />
     </section>
   );
 }
